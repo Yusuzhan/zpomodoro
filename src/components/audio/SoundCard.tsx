@@ -6,7 +6,8 @@
 // ============================================
 
 import type { Sound } from '@/types';
-import styles from './SoundCard.module.css';
+import { Card, CardContent } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 
 /** SoundCard 的 Props 定义
  * 类似于 Flutter widget 的构造函数参数 或 Android 自定义 View 的自定义属性
@@ -36,13 +37,19 @@ export function SoundCard({
   onVolumeChange,
 }: SoundCardProps) {
   return (
-    <div className={`${styles.card} ${isSelected ? styles.selected : ''}`}>
+    <Card
+      className={`relative flex flex-col items-center justify-center gap-2 border-2 p-3 pt-4 transition-all hover:-translate-y-0.5 hover:bg-accent/50 min-h-[100px] ${
+        isSelected
+          ? 'border-primary bg-primary/10'
+          : 'border-transparent bg-card'
+      }`}
+    >
       {/* 可点击的切换区域 — 包含图标、名称和选中指示器
         将交互区域与滑块分离为同级元素，避免 range input 嵌套在 role="button" 内
         防止键盘事件冒泡导致的 ARIA 违规
       */}
       <div
-        className={styles.toggleSurface}
+        className="flex w-full cursor-pointer flex-col items-center justify-center gap-2"
         onClick={onToggle}
         role="button"
         tabIndex={0}
@@ -56,14 +63,29 @@ export function SoundCard({
           }
         }}
       >
-        {/* 图标区域 — 类似于 Android ImageView 或 Flutter Icon widget */}
-        <div className={styles.iconWrapper}>{sound.icon}</div>
+        {/* 图标区域 — 使用 Button 包装以统一交互样式 */}
+        <Button
+          variant="ghost"
+          size="icon"
+          className={`h-10 w-10 text-2xl ${isSelected ? 'text-primary' : 'text-muted-foreground'}`}
+          onClick={(e) => {
+            e.stopPropagation();
+            onToggle();
+          }}
+          aria-label={sound.label}
+        >
+          {sound.icon}
+        </Button>
 
         {/* 音效名称 — 类似于 Android TextView 或 Flutter Text widget */}
-        <span className={styles.label}>{sound.label}</span>
+        <span className="text-center text-[13px] leading-tight text-muted-foreground">
+          {sound.label}
+        </span>
 
         {/* 选中指示器小圆点 — 类似于 Android 的 RadioButton 选中状态 */}
-        {isSelected && <div className={styles.indicator} />}
+        {isSelected && (
+          <div className="absolute right-2 top-2 h-2.5 w-2.5 rounded-full bg-primary shadow-[0_0_6px_rgba(233,69,96,0.6)]" />
+        )}
       </div>
 
       {/* 音量滑块 — 仅选中时显示，与切换区域为同级元素
@@ -72,7 +94,7 @@ export function SoundCard({
         使用条件渲染（&&）相当于 Compose 中的 if (isSelected) { Slider(...) }
       */}
       {isSelected && (
-        <div className={styles.sliderWrapper}>
+        <CardContent className="flex w-full flex-col items-center gap-1 p-0 pt-1 animate-in slide-in-from-top-1 duration-200">
           <input
             type="range"
             min={0}
@@ -80,13 +102,15 @@ export function SoundCard({
             step={0.01}
             value={volume}
             onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
-            className={styles.slider}
+            className="w-full h-1 cursor-pointer appearance-none rounded bg-muted accent-primary"
             aria-label={`${sound.label} 音量`}
           />
           {/* 音量百分比显示 */}
-          <span className={styles.volumeText}>{Math.round(volume * 100)}%</span>
-        </div>
+          <span className="text-[11px] text-muted-foreground">
+            {Math.round(volume * 100)}%
+          </span>
+        </CardContent>
       )}
-    </div>
+    </Card>
   );
 }

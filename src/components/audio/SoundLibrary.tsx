@@ -1,16 +1,21 @@
 // ============================================
 // SoundLibrary 组件 — 音效库抽屉内容
 // 类似于 Android 的 BottomSheetDialog 或 Flutter 的 Drawer + GridView
-// 展示所有 84 个环境音效，按分类组织成网格
+// 展示所有环境音效，按分类组织成网格
 // 支持多选、随机选择、全部清除
 // ============================================
 
 import { useMemo, useCallback } from 'react';
-import { Drawer } from '@/components/layout/Drawer';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { SoundCard } from './SoundCard';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { sounds } from '@/data/sounds';
-import styles from './SoundLibrary.module.css';
 
 /** SoundLibrary 的 Props 定义
  * 类似于 Flutter 的构造函数参数
@@ -24,7 +29,7 @@ interface SoundLibraryProps {
 
 /**
  * 音效库抽屉组件
- * 使用现有的 Drawer 作为容器（position="right"）
+ * 使用 Sheet 作为容器（side="right"）
  * 类似于在 Android 中使用 NavigationDrawer 并填充自定义 Fragment
  */
 export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
@@ -113,65 +118,78 @@ export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
   }, [unselectAll]);
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} position="right">
-      {/* 抽屉头部区域 — 标题 + 操作按钮
-        类似于 Android Toolbar 或 Flutter AppBar
-      */}
-      <div className={styles.header}>
-        <h2 className={styles.title}>音效库</h2>
-        <span className={styles.counter}>已选择 {selectedCount} 个音效</span>
-      </div>
+    <Sheet open={isOpen} onOpenChange={onClose}>
+      <SheetContent side="right" className="w-full sm:max-w-sm">
+        <SheetHeader className="mb-4">
+          <SheetTitle>音效库</SheetTitle>
+          <p className="text-sm text-muted-foreground">
+            已选择 {selectedCount} 个音效
+          </p>
+        </SheetHeader>
 
-      {/* 操作按钮栏 — 随机选择 + 全部清除
-        类似于 Android 的 ActionBar 按钮 或 Flutter 的 Row of Buttons
-      */}
-      <div className={styles.actions}>
-        <button className={styles.btnRandom} onClick={handleRandom}>
-          🎲 随机选择
-        </button>
-        <button className={styles.btnClear} onClick={handleClearAll}>
-          🗑️ 全部清除
-        </button>
-      </div>
+        {/* 操作按钮栏 — 随机选择 + 全部清除
+          类似于 Android 的 ActionBar 按钮 或 Flutter 的 Row of Buttons
+        */}
+        <div className="mb-5 flex gap-2.5">
+          <button
+            className="flex-1 rounded-md bg-primary px-3.5 py-2.5 text-sm font-medium text-primary-foreground transition-all hover:brightness-110 hover:-translate-y-px"
+            onClick={handleRandom}
+          >
+            🎲 随机选择
+          </button>
+          <button
+            className="flex-1 rounded-md border border-border bg-secondary px-3.5 py-2.5 text-sm font-medium text-secondary-foreground transition-all hover:bg-destructive/20 hover:border-destructive"
+            onClick={handleClearAll}
+          >
+            🗑️ 全部清除
+          </button>
+        </div>
 
-      {/* 分类列表 — 滚动区域
-        类似于 Android 的 NestedScrollView 内嵌多个 RecyclerView
-        或 Flutter 的 ListView.builder
-      */}
-      <div className={styles.content}>
-        {sounds.categories.map((category) => (
-          <section key={category.id} className={styles.categorySection}>
-            {/* 分类标题栏 — 图标 + 标题 */}
-            <div className={styles.categoryHeader}>
-              <span className={styles.categoryIcon}>{category.icon}</span>
-              <h3 className={styles.categoryTitle}>{category.title}</h3>
-            </div>
+        {/* 分类列表 — 滚动区域
+          类似于 Android 的 NestedScrollView 内嵌多个 RecyclerView
+          或 Flutter 的 ListView.builder
+        */}
+        <ScrollArea className="h-[calc(100vh-220px)]">
+          <div className="flex flex-col gap-6 pb-6">
+            {sounds.categories.map((category) => (
+              <section key={category.id} className="flex flex-col gap-3">
+                {/* 分类标题栏 — 图标 + 标题 */}
+                <div className="flex items-center gap-2 border-b border-border/10 pb-2">
+                  <span className="flex items-center text-lg text-primary">
+                    {category.icon}
+                  </span>
+                  <h3 className="text-[15px] font-semibold text-foreground">
+                    {category.title}
+                  </h3>
+                </div>
 
-            {/* 音效网格 — CSS Grid 布局
-              类似于 Android 的 GridLayoutManager(spanCount=3)
-              或 Flutter 的 GridView.count(crossAxisCount: 3)
-            */}
-            <div className={styles.grid}>
-              {category.sounds.map((sound) => {
-                const state = soundStates[sound.id];
-                const isSelected = state?.isSelected ?? false;
-                const volume = state?.volume ?? 0.5;
+                {/* 音效网格 — CSS Grid 布局
+                  类似于 Android 的 GridLayoutManager(spanCount=3)
+                  或 Flutter 的 GridView.count(crossAxisCount: 3)
+                */}
+                <div className="grid grid-cols-3 gap-2.5 max-[320px]:grid-cols-2">
+                  {category.sounds.map((sound) => {
+                    const state = soundStates[sound.id];
+                    const isSelected = state?.isSelected ?? false;
+                    const volume = state?.volume ?? 0.5;
 
-                return (
-                  <SoundCard
-                    key={sound.id}
-                    sound={sound}
-                    isSelected={isSelected}
-                    volume={volume}
-                    onToggle={() => handleToggle(sound.id)}
-                    onVolumeChange={(vol) => setSoundVolume(sound.id, vol)}
-                  />
-                );
-              })}
-            </div>
-          </section>
-        ))}
-      </div>
-    </Drawer>
+                    return (
+                      <SoundCard
+                        key={sound.id}
+                        sound={sound}
+                        isSelected={isSelected}
+                        volume={volume}
+                        onToggle={() => handleToggle(sound.id)}
+                        onVolumeChange={(vol) => setSoundVolume(sound.id, vol)}
+                      />
+                    );
+                  })}
+                </div>
+              </section>
+            ))}
+          </div>
+        </ScrollArea>
+      </SheetContent>
+    </Sheet>
   );
 }

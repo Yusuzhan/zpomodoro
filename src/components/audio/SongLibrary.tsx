@@ -11,10 +11,15 @@
 // ============================================
 
 import { useCallback } from 'react';
-import { Drawer } from '@/components/layout/Drawer';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { songs } from '@/data/songs';
-import styles from './SongLibrary.module.css';
 
 /** SongLibrary 的 Props 定义
  * 类似于 Flutter widget 的构造函数参数
@@ -32,7 +37,7 @@ interface SongLibraryProps {
 
 /**
  * 歌曲库抽屉组件
- * 复用现有的 Drawer 容器（position="right"），填充自定义的歌曲列表内容
+ * 使用 Sheet 容器（side="right"），填充自定义的歌曲列表内容
  * 类似于 Android 中在 NavigationDrawer 里放一个 RecyclerView
  */
 export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
@@ -78,110 +83,124 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
   );
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} position="right">
-      {/* 抽屉头部 — 标题和状态提示
-        类似于 Android 的 Toolbar 或 Flutter 的 AppBar
-      */}
-      <div className={styles.header}>
-        <h2 className={styles.title}>歌曲库</h2>
-        <span className={styles.subtitle}>
-          {isPlaying ? '播放中' : '已暂停'} · {songs.length} 首歌曲
-        </span>
-      </div>
+    <Sheet open={isOpen} onOpenChange={onClose}>
+      <SheetContent side="right" className="w-full sm:max-w-sm">
+        {/* 抽屉头部 — 标题和状态提示
+          类似于 Android 的 Toolbar 或 Flutter 的 AppBar
+        */}
+        <SheetHeader className="mb-5 pr-8">
+          <SheetTitle>歌曲库</SheetTitle>
+          <p className="text-sm text-muted-foreground">
+            {isPlaying ? '播放中' : '已暂停'} · {songs.length} 首歌曲
+          </p>
+        </SheetHeader>
 
-      {/* 歌曲列表区域
-        类似于 Android 的 RecyclerView（纵向列表）
-        或 Flutter 的 ListView.builder
-      */}
-      <div className={styles.list}>
-        {songs.length === 0 ? (
-          // 空列表状态 — 友好提示用户如何添加歌曲
-          // 类似于 Android 的 EmptyView 或 Flutter 的 EmptyState widget
-          <div className={styles.empty}>
-            <div className={styles.emptyIcon}>🎵</div>
-            <p className={styles.emptyTitle}>还没有歌曲</p>
-            <p className={styles.emptyDesc}>
-              将 mp3 文件放入 public/music/ 目录，然后在 src/data/songs.ts 中注册即可
-            </p>
-          </div>
-        ) : (
-          songs.map((song) => {
-            // 判断当前歌曲是否被选中
-            // 类似于 RecyclerView Adapter 中判断 position 是否等于 selectedPosition
-            const isSelected = currentSong === song.filename;
+        {/* 歌曲列表区域
+          类似于 Android 的 RecyclerView（纵向列表）
+          或 Flutter 的 ListView.builder
+        */}
+        <ScrollArea className="h-[calc(100vh-180px)]">
+          <div className="flex flex-col gap-2.5 pb-6">
+            {songs.length === 0 ? (
+              // 空列表状态 — 友好提示用户如何添加歌曲
+              // 类似于 Android 的 EmptyView 或 Flutter 的 EmptyState widget
+              <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center text-muted-foreground">
+                <div className="text-[40px] opacity-60">🎵</div>
+                <p className="text-base font-medium text-foreground">还没有歌曲</p>
+                <p className="max-w-[260px] text-[13px] leading-relaxed">
+                  将 mp3 文件放入 public/music/ 目录，然后在 src/data/songs.ts 中注册即可
+                </p>
+              </div>
+            ) : (
+              songs.map((song) => {
+                // 判断当前歌曲是否被选中
+                // 类似于 RecyclerView Adapter 中判断 position 是否等于 selectedPosition
+                const isSelected = currentSong === song.filename;
 
-            return (
-              <div
-                key={song.id}
-                className={`${styles.item} ${isSelected ? styles.selected : ''}`}
-              >
-                {/* 可点击的切换区域 — 包含歌曲信息
-                  将交互区域与滑块分离，避免 range input 嵌套在 role="button" 内
-                  防止键盘事件冒泡导致的 ARIA 违规
-                */}
-                <div
-                  className={styles.itemMain}
-                  onClick={() => handleSongClick(song.filename)}
-                  role="button"
-                  tabIndex={0}
-                  aria-pressed={isSelected}
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter' || e.key === ' ') {
-                      e.preventDefault();
-                      handleSongClick(song.filename);
-                    }
-                  }}
-                >
-                  {/* 播放状态指示器 — 类似于 Android 的 RadioButton */}
-                  <div className={styles.indicator}>
-                    {isSelected ? (
-                      <span className={styles.playingIcon}>
-                        {isPlaying ? '▶' : '⏸'}
-                      </span>
-                    ) : (
-                      <span className={styles.idleIcon}>♪</span>
+                return (
+                  <div
+                    key={song.id}
+                    className={`flex flex-col gap-3 rounded-lg border-2 p-3.5 transition-all ${
+                      isSelected
+                        ? 'border-primary bg-primary/10'
+                        : 'border-transparent bg-secondary hover:bg-accent/50 hover:-translate-y-px'
+                    }`}
+                  >
+                    {/* 可点击的切换区域 — 包含歌曲信息
+                      将交互区域与滑块分离，避免 range input 嵌套在 role="button" 内
+                      防止键盘事件冒泡导致的 ARIA 违规
+                    */}
+                    <div
+                      className="flex cursor-pointer items-center gap-3"
+                      onClick={() => handleSongClick(song.filename)}
+                      role="button"
+                      tabIndex={0}
+                      aria-pressed={isSelected}
+                      onKeyDown={(e) => {
+                        if (e.key === 'Enter' || e.key === ' ') {
+                          e.preventDefault();
+                          handleSongClick(song.filename);
+                        }
+                      }}
+                    >
+                      {/* 播放状态指示器 — 类似于 Android 的 RadioButton */}
+                      <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-white/5">
+                        {isSelected ? (
+                          <span className="text-sm text-primary">
+                            {isPlaying ? '▶' : '⏸'}
+                          </span>
+                        ) : (
+                          <span className="text-base text-muted-foreground">♪</span>
+                        )}
+                      </div>
+
+                      {/* 文本信息 — 类似于 Android 的 LinearLayout(vertical) */}
+                      <div className="flex min-w-0 flex-1 flex-col gap-0.5">
+                        <span className="truncate text-[15px] font-medium text-foreground">
+                          {song.title}
+                        </span>
+                        <span className="truncate text-[13px] text-muted-foreground">
+                          {song.artist}
+                        </span>
+                      </div>
+
+                      {/* 右侧标签 — 当前播放指示器 */}
+                      {isSelected && (
+                        <span className="shrink-0 rounded-full bg-primary/15 px-2 py-1 text-[11px] font-medium text-primary">
+                          当前播放
+                        </span>
+                      )}
+                    </div>
+
+                    {/* 音量控制区域 — 仅当选中时展开
+                      与切换区域为同级元素，避免 ARIA 违规
+                      类似于 Android 的 ExpandableLayout 或 Flutter 的 AnimatedContainer
+                    */}
+                    {isSelected && (
+                      <div className="flex items-center gap-2.5 pt-1 animate-in slide-in-from-top-1 duration-200">
+                        <span className="w-8 shrink-0 text-xs text-muted-foreground">音量</span>
+                        <input
+                          type="range"
+                          min={0}
+                          max={1}
+                          step={0.01}
+                          value={songVolume}
+                          onChange={handleVolumeChange}
+                          className="h-1 flex-1 cursor-pointer appearance-none rounded bg-muted accent-primary"
+                          aria-label={`${song.title} 音量`}
+                        />
+                        <span className="w-9 shrink-0 text-right text-xs text-muted-foreground">
+                          {Math.round(songVolume * 100)}%
+                        </span>
+                      </div>
                     )}
                   </div>
-
-                  {/* 文本信息 — 类似于 Android 的 LinearLayout(vertical) */}
-                  <div className={styles.info}>
-                    <span className={styles.songTitle}>{song.title}</span>
-                    <span className={styles.songArtist}>{song.artist}</span>
-                  </div>
-
-                  {/* 右侧标签 — 当前播放指示器 */}
-                  {isSelected && (
-                    <span className={styles.badge}>当前播放</span>
-                  )}
-                </div>
-
-                {/* 音量控制区域 — 仅当选中时展开
-                  与切换区域为同级元素，避免 ARIA 违规
-                  类似于 Android 的 ExpandableLayout 或 Flutter 的 AnimatedContainer
-                */}
-                {isSelected && (
-                  <div className={styles.volumeRow}>
-                    <span className={styles.volumeLabel}>音量</span>
-                    <input
-                      type="range"
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      value={songVolume}
-                      onChange={handleVolumeChange}
-                      className={styles.slider}
-                      aria-label={`${song.title} 音量`}
-                    />
-                    <span className={styles.volumeValue}>
-                      {Math.round(songVolume * 100)}%
-                    </span>
-                  </div>
-                )}
-              </div>
-            );
-          })
-        )}
-      </div>
-    </Drawer>
+                );
+              })
+            )}
+          </div>
+        </ScrollArea>
+      </SheetContent>
+    </Sheet>
   );
 }

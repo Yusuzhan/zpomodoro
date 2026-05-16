@@ -13,7 +13,6 @@
 import { useMemo } from 'react';
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
-import styles from './TimerRing.module.css';
 
 /** 三种模式 + 超时状态的颜色映射 */
 const MODE_COLORS: Record<string, string> = {
@@ -69,9 +68,9 @@ export function TimerRing() {
   const strokeDashoffset = circumference - progress * circumference;
 
   return (
-    <div className={styles.container}>
+    <div className="relative flex flex-col items-center justify-center">
       {/* SVG 画布：宽高 = 半径*2 + 边距 */}
-      <svg height={radius * 2 + 20} width={radius * 2 + 20} className={styles.svg}>
+      <svg height={radius * 2 + 20} width={radius * 2 + 20} className="block">
         {/* 背景圆环（灰色轨道） */}
         <circle
           stroke="rgba(255,255,255,0.1)"
@@ -101,9 +100,15 @@ export function TimerRing() {
         />
       </svg>
       {/* 居中显示的时间文字 */}
-      <div className={styles.time}>{displayTime}</div>
+      <div className="absolute inset-0 flex items-center justify-center">
+        <span className="text-5xl font-light tracking-widest text-foreground">
+          {displayTime}
+        </span>
+      </div>
       {/* 模式标签 */}
-      <div className={styles.label}>{isOvertime ? 'Overtime' : mode}</div>
+      <div className="mt-2 text-sm uppercase tracking-wider text-muted-foreground">
+        {isOvertime ? 'Overtime' : mode}
+      </div>
     </div>
   );
 }
