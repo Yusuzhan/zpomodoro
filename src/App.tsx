@@ -4,7 +4,7 @@
 // 负责整体布局、状态管理、以及将各个子组件（Fragment/Widget）组装在一起
 // ============================================
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { Header } from '@/components/layout/Header';
 import { TimerRing } from '@/components/timer/TimerRing';
 import { TimerControls } from '@/components/timer/TimerControls';
@@ -16,6 +16,9 @@ import { AudioBar } from '@/components/audio/AudioBar';
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore, type Theme } from '@/stores/useSettingsStore';
 import { useInterval } from '@/hooks/useInterval';
+import { useNotification } from '@/hooks/useNotification';
+import type { TimerMode } from '@/types';
+import { useI18n } from '@/i18n/useI18n';
 
 /** 根据 theme 设置和系统偏好，计算出实际应用的 data-theme 值
  *  当 theme='system' 时，读取 matchMedia('prefers-color-scheme: dark') 判断
@@ -44,6 +47,7 @@ export default function App() {
 
   // 从 Timer Store 获取状态和 actions
   const {
+    mode,
     isRunning,
     isOvertime,
     timeLeft,
@@ -52,6 +56,9 @@ export default function App() {
     setIsOvertime,
     setOvertimeSeconds,
   } = useTimerStore();
+
+  const { notify } = useNotification();
+  const { t } = useI18n();
 
   // 主题设置 — 从 Settings Store 订阅
   const theme = useSettingsStore((s) => s.theme);
@@ -125,6 +132,30 @@ export default function App() {
       setOvertimeSeconds(0);
     }
   }, [timeLeft, isOvertime, isRunning, setIsOvertime, setOvertimeSeconds]);
+
+  // Fire notification when timer enters overtime
+  const prevIsOvertimeRef = useRef(isOvertime);
+  useEffect(() => {
+    if (isOvertime && !prevIsOvertimeRef.current) {
+      const messages: Record<TimerMode, { title: string; body: string }> = {
+        pomodoro: {
+          title: t('notification.pomodoroTitle'),
+          body: t('notification.pomodoroBody'),
+        },
+        short: {
+          title: t('notification.shortTitle'),
+          body: t('notification.shortBody'),
+        },
+        long: {
+          title: t('notification.longTitle'),
+          body: t('notification.longBody'),
+        },
+      };
+      const msg = messages[mode];
+      notify(msg.title, msg.body);
+    }
+    prevIsOvertimeRef.current = isOvertime;
+  }, [isOvertime, mode, notify, t]);
 
   return (
     // ==========================================
