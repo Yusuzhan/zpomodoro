@@ -37,7 +37,7 @@ interface AudioState {
 
 export const useAudioStore = create<AudioState>()(
   persist(
-    (set, get) => ({
+    (set) => ({
       sounds: {},
       isPlaying: false,
       currentSong: null,

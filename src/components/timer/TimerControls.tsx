@@ -5,7 +5,6 @@
 // ============================================
 
 import { useCallback } from 'react';
-import { Howl } from 'howler';
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useStatsStore } from '@/stores/useStatsStore';
@@ -28,18 +27,11 @@ export function TimerControls() {
   } = useTimerStore();
 
   const durations = useSettingsStore((s) => s.durations);
-  const alarmVolume = useSettingsStore((s) => s.alarmVolume);
   const recordSession = useStatsStore((s) => s.recordSession);
   const currentTaskId = useTaskStore((s) => s.currentTaskId);
   const incrementTaskPomodoro = useTaskStore((s) => s.incrementTaskPomodoro);
   const sounds = useAudioStore((s) => s.sounds);
   const currentSong = useAudioStore((s) => s.currentSong);
-
-  /** 播放提示音 */
-  const playAlarm = useCallback(() => {
-    const alarm = new Howl({ src: ['/sounds/alarm.mp3'], volume: alarmVolume });
-    alarm.play();
-  }, [alarmVolume]);
 
   /**
    * 点击"完成"按钮时调用

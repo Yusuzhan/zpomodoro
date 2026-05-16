@@ -36,42 +36,43 @@ export function SoundCard({
   onVolumeChange,
 }: SoundCardProps) {
   return (
-    <div
-      className={`${styles.card} ${isSelected ? styles.selected : ''}`}
-      onClick={onToggle}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        // 键盘无障碍支持：Enter 或 Space 触发切换
-        // 类似于 Android 的 accessibility 点击事件
-        if (e.key === 'Enter' || e.key === ' ') {
-          e.preventDefault();
-          onToggle();
-        }
-      }}
-    >
-      {/* 图标区域 — 类似于 Android ImageView 或 Flutter Icon widget */}
-      <div className={styles.iconWrapper}>{sound.icon}</div>
+    <div className={`${styles.card} ${isSelected ? styles.selected : ''}`}>
+      {/* 可点击的切换区域 — 包含图标、名称和选中指示器
+        将交互区域与滑块分离为同级元素，避免 range input 嵌套在 role="button" 内
+        防止键盘事件冒泡导致的 ARIA 违规
+      */}
+      <div
+        className={styles.toggleSurface}
+        onClick={onToggle}
+        role="button"
+        tabIndex={0}
+        aria-pressed={isSelected}
+        onKeyDown={(e) => {
+          // 键盘无障碍支持：Enter 或 Space 触发切换
+          // 类似于 Android 的 accessibility 点击事件
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            onToggle();
+          }
+        }}
+      >
+        {/* 图标区域 — 类似于 Android ImageView 或 Flutter Icon widget */}
+        <div className={styles.iconWrapper}>{sound.icon}</div>
 
-      {/* 音效名称 — 类似于 Android TextView 或 Flutter Text widget */}
-      <span className={styles.label}>{sound.label}</span>
+        {/* 音效名称 — 类似于 Android TextView 或 Flutter Text widget */}
+        <span className={styles.label}>{sound.label}</span>
 
-      {/* 选中指示器小圆点 — 类似于 Android 的 RadioButton 选中状态 */}
-      {isSelected && <div className={styles.indicator} />}
+        {/* 选中指示器小圆点 — 类似于 Android 的 RadioButton 选中状态 */}
+        {isSelected && <div className={styles.indicator} />}
+      </div>
 
-      {/* 音量滑块 — 仅选中时显示
+      {/* 音量滑块 — 仅选中时显示，与切换区域为同级元素
+        避免将 range input 嵌套在 role="button" 内部，防止键盘事件冒泡导致 ARIA 违规
         类似于 Android 的 SeekBar 或 Flutter 的 Slider widget
         使用条件渲染（&&）相当于 Compose 中的 if (isSelected) { Slider(...) }
       */}
       {isSelected && (
-        <div
-          className={styles.sliderWrapper}
-          onClick={(e) => {
-            // 阻止事件冒泡，防止点击滑块时触发卡片的 toggle
-            // 类似于 Android 的 event.consume() 或 Flutter 的 AbsorbPointer
-            e.stopPropagation();
-          }}
-        >
+        <div className={styles.sliderWrapper}>
           <input
             type="range"
             min={0}

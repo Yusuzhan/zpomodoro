@@ -89,9 +89,13 @@ export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
     // 随机决定选几个（3 到 5 个）
     const count = Math.floor(Math.random() * 3) + 3; // 3, 4, 5
 
-    // Fisher-Yates 洗牌算法的简化版：随机排序后取前 N 个
-    // 类似于 Kotlin 的 .shuffled().take(count)
-    const shuffled = [...allSounds].sort(() => Math.random() - 0.5);
+    // 使用 Fisher-Yates 洗牌算法进行均匀随机排列
+    // 类似于 Kotlin 的 Collections.shuffle()
+    const shuffled = [...allSounds];
+    for (let i = shuffled.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+    }
     const picked = shuffled.slice(0, Math.min(count, shuffled.length));
 
     picked.forEach((sound) => {

@@ -14,10 +14,22 @@
   background: var(--bg-tertiary);
   border: 2px solid transparent;
   border-radius: var(--border-radius);
-  cursor: pointer;
   transition: all var(--transition-fast);
   position: relative;
   min-height: 100px;
+}
+
+/* 可点击的切换区域 — 包含图标、标签和选中指示器
+   将交互范围限制在图标+文字区域，避免滑块嵌套在 role="button" 内
+*/
+.toggleSurface {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  cursor: pointer;
 }
 
 /* 悬浮效果 — 类似于 Android 的 stateListAnimator 或 Flutter 的 InkWell */
