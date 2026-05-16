@@ -9,11 +9,11 @@ import Dexie, { type Table } from 'dexie';
 import type { Task, PomodoroSession, DailyStats } from '@/types';
 
 /**
- * ZTomato 应用数据库类
+ * Pomodoro 应用数据库类
  * 继承 Dexie，定义数据库结构和版本
  * 类似于 Android Room 的 @Database 注解
  */
-export class ZTomatoDB extends Dexie {
+export class PomodoroDB extends Dexie {
   // 任务表 — 存储用户的任务列表
   tasks!: Table<Task>;
   // 番茄钟历史表 — 每次完成的番茄钟会话
@@ -23,7 +23,7 @@ export class ZTomatoDB extends Dexie {
 
   constructor() {
     // 数据库名称，浏览器中可以看到
-    super('ztomato-db');
+    super('pomodoro-db');
 
     // 数据库版本和表结构定义
     // 类似于 Room 的 migration
@@ -38,4 +38,4 @@ export class ZTomatoDB extends Dexie {
 
 // 单例模式导出数据库实例
 // 类似于 Android 的 Singleton Repository 或 Flutter 的 GetIt service
-export const db = new ZTomatoDB();
+export const db = new PomodoroDB();

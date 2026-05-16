@@ -84,6 +84,6 @@ export const useAudioStore = create<AudioState>()(
           return { sounds: newSounds };
         }),
     }),
-    { name: 'ztomato-audio' }
+    { name: 'pomodoro-audio' }
   )
 );

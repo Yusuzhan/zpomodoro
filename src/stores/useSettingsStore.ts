@@ -49,6 +49,6 @@ export const useSettingsStore = create<SettingsState>()(
       setGlobalVolume: (volume) => set({ globalVolume: volume }),
     }),
     // localStorage 的 key 名称
-    { name: 'ztomato-settings' }
+    { name: 'pomodoro-settings' }
   )
 );

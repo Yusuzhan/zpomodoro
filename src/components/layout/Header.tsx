@@ -26,7 +26,7 @@ export function Header({ onOpenSounds, onOpenSongs, onOpenTasks, onOpenStats }: 
 
   return (
     <header className={styles.header}>
-      <div className={styles.logo}>ZTomato</div>
+      <div className={styles.logo}>Pomodoro</div>
       <nav className={styles.nav}>
         <button onClick={onOpenSounds}>🎧 音效</button>
         <button onClick={onOpenSongs}>🎵 歌曲</button>
