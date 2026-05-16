@@ -20,6 +20,7 @@ import {
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { songs } from '@/data/songs';
+import { useI18n } from '@/i18n/useI18n';
 
 /** SongLibrary 的 Props 定义
  * 类似于 Flutter widget 的构造函数参数
@@ -48,6 +49,8 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
   const songVolume = useAudioStore((state) => state.songVolume);
   const setSongVolume = useAudioStore((state) => state.setSongVolume);
   const isPlaying = useAudioStore((state) => state.isPlaying);
+
+  const { t } = useI18n();
 
   /**
    * 处理歌曲点击事件 — 单选逻辑
@@ -89,9 +92,9 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
           类似于 Android 的 Toolbar 或 Flutter 的 AppBar
         */}
         <SheetHeader className="mb-5 pr-8">
-          <SheetTitle>歌曲库</SheetTitle>
+          <SheetTitle>{t('songLibrary.title')}</SheetTitle>
           <p className="text-sm text-muted-foreground">
-            {isPlaying ? '播放中' : '已暂停'} · {songs.length} 首歌曲
+            {isPlaying ? t('songLibrary.playing') : t('songLibrary.paused')} · {songs.length} {t('songLibrary.songCount')}
           </p>
         </SheetHeader>
 
@@ -106,9 +109,9 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
               // 类似于 Android 的 EmptyView 或 Flutter 的 EmptyState widget
               <div className="flex flex-col items-center justify-center gap-3 px-6 py-12 text-center text-muted-foreground">
                 <div className="text-[40px] opacity-60">🎵</div>
-                <p className="text-base font-medium text-foreground">还没有歌曲</p>
+                <p className="text-base font-medium text-foreground">{t('songLibrary.noSongs')}</p>
                 <p className="max-w-[260px] text-[13px] leading-relaxed">
-                  将 mp3 文件放入 public/music/ 目录，然后在 src/data/songs.ts 中注册即可
+                  {t('songLibrary.addSongsHint')}
                 </p>
               </div>
             ) : (
@@ -167,7 +170,7 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
                       {/* 右侧标签 — 当前播放指示器 */}
                       {isSelected && (
                         <span className="shrink-0 rounded-full bg-primary/15 px-2 py-1 text-[11px] font-medium text-primary">
-                          当前播放
+                          {t('songLibrary.nowPlaying')}
                         </span>
                       )}
                     </div>
@@ -178,7 +181,7 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
                     */}
                     {isSelected && (
                       <div className="flex items-center gap-2.5 pt-1 animate-in slide-in-from-top-1 duration-200">
-                        <span className="w-8 shrink-0 text-xs text-muted-foreground">音量</span>
+                        <span className="w-8 shrink-0 text-xs text-muted-foreground">{t('songLibrary.volume')}</span>
                         <input
                           type="range"
                           min={0}
