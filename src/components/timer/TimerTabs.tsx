@@ -1,18 +1,19 @@
 // ============================================
-// 番茄钟模式切换标签
-// 三个按钮：Pomodoro / Short Break / Long Break
-// 类似于 Android 的 TabLayout 或 Flutter 的 TabBar
+// 计时器模式切换标签页 — TimerTabs.tsx
+// 旧方案：自定义 div + button
+// 新方案：shadcn Tabs — 内置键盘导航、焦点管理、ARIA 角色
 // ============================================
 
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import type { TimerMode } from '@/types';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-const tabs: { id: TimerMode; label: string }[] = [
-  { id: 'pomodoro', label: 'Pomodoro' },
-  { id: 'short', label: 'Short Break' },
-  { id: 'long', label: 'Long Break' },
-];
+const MODE_CONFIG = [
+  { value: 'pomodoro' as const, label: '番茄' },
+  { value: 'short' as const, label: '短休' },
+  { value: 'long' as const, label: '长休' },
+] as const;
 
 export function TimerTabs() {
   const mode = useTimerStore((s) => s.mode);
@@ -20,36 +21,21 @@ export function TimerTabs() {
   const resetTimer = useTimerStore((s) => s.resetTimer);
   const durations = useSettingsStore((s) => s.durations);
 
-  /**
-   * 切换模式时：
-   * 1. 更新当前模式
-   * 2. 重置计时器到该模式的默认时长
-   */
-  const handleSelect = (m: TimerMode) => {
-    setMode(m);
-    resetTimer(durations[m]);
+  const handleValueChange = (value: string) => {
+    const newMode = value as TimerMode;
+    setMode(newMode);
+    resetTimer(durations[newMode]);
   };
 
   return (
-    <div style={{ display: 'flex', gap: '12px', marginTop: '24px' }}>
-      {tabs.map((t) => (
-        <button
-          key={t.id}
-          onClick={() => handleSelect(t.id)}
-          style={{
-            padding: '8px 16px',
-            borderRadius: '20px',
-            // 选中状态高亮
-            background: mode === t.id ? 'var(--text-primary)' : 'var(--bg-tertiary)',
-            color: 'var(--text-light)',
-            fontSize: '14px',
-            border: 'none',
-            cursor: 'pointer',
-          }}
-        >
-          {t.label}
-        </button>
-      ))}
-    </div>
+    <Tabs value={mode} onValueChange={handleValueChange} className="w-full max-w-xs mt-4">
+      <TabsList className="grid w-full grid-cols-3">
+        {MODE_CONFIG.map((config) => (
+          <TabsTrigger key={config.value} value={config.value}>
+            {config.label}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 }

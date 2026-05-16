@@ -1,58 +1,53 @@
 // ============================================
-// ThemeSelector 组件 — 主题切换器
-// 类似于 Android 的 Theme Switcher 或 Flutter 的 ThemeMode 选择器
-// 提供 System / Dracula（深色） / Alucard（亮色）三种主题选项
+// 主题选择器组件 — ThemeSelector.tsx
+// 负责切换 Dracula / Alucard / System 三种主题
 //
-// 为什么放在 settings 目录？
-// 主题切换属于应用级设置，类似于 Android 的 Settings Fragment
-// 或 Flutter 中的 SettingsScreen
+// 旧方案：自定义 div + button 组 + CSS Module
+// 新方案：shadcn DropdownMenu — 自带键盘导航、焦点陷阱、ARIA 属性
 // ============================================
 
+import { Moon, Sun, Monitor } from 'lucide-react';
 import { useSettingsStore, type Theme } from '@/stores/useSettingsStore';
-import styles from './ThemeSelector.module.css';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
+import { Button } from '@/components/ui/button';
 
-/** 主题选项配置
- * 每个选项包含：id（Theme 类型值）、显示标签、emoji 图标
- * 类似于 Android 中 Spinner 的 adapter 数据
- */
-const themeOptions: { id: Theme; label: string; emoji: string }[] = [
-  { id: 'system', label: '跟随系统', emoji: '🖥️' },
-  { id: 'dracula', label: 'Dracula', emoji: '🧛' },
-  { id: 'alucard', label: 'Alucard', emoji: '🕊️' },
+const THEME_OPTIONS: { value: Theme; label: string; icon: React.ReactNode }[] = [
+  { value: 'dracula', label: 'Dracula', icon: <Moon className="mr-2 h-4 w-4" /> },
+  { value: 'alucard', label: 'Alucard', icon: <Sun className="mr-2 h-4 w-4" /> },
+  { value: 'system', label: 'System', icon: <Monitor className="mr-2 h-4 w-4" /> },
 ];
 
-/**
- * 主题选择器组件
- * 类似于 Android 中的 RadioGroup + RadioButton 组合
- * 或 Flutter 中一组带有 selected 状态的 ChoiceChip
- */
 export function ThemeSelector() {
-  // 从 Store 订阅当前主题状态
-  // 类似于 Android 中观察 ViewModel 的 LiveData<Theme>
   const theme = useSettingsStore((s) => s.theme);
   const setTheme = useSettingsStore((s) => s.setTheme);
+  const currentOption = THEME_OPTIONS.find((opt) => opt.value === theme) ?? THEME_OPTIONS[0];
 
   return (
-    <div className={styles.container}>
-      <span className={styles.label}>主题</span>
-      <div className={styles.options}>
-        {themeOptions.map((option) => {
-          const isActive = theme === option.id;
-
-          return (
-            <button
-              key={option.id}
-              className={`${styles.option} ${isActive ? styles.active : ''}`}
-              onClick={() => setTheme(option.id)}
-              title={option.label}
-              aria-pressed={isActive}
-            >
-              <span className={styles.emoji}>{option.emoji}</span>
-              <span className={styles.text}>{option.label}</span>
-            </button>
-          );
-        })}
-      </div>
-    </div>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" size="sm" className="gap-1">
+          {currentOption.icon}
+          <span className="hidden sm:inline">{currentOption.label}</span>
+          <span className="ml-1 text-xs opacity-50">▼</span>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" sideOffset={4}>
+        {THEME_OPTIONS.map((option) => (
+          <DropdownMenuItem
+            key={option.value}
+            className={theme === option.value ? 'bg-accent text-accent-foreground' : ''}
+            onClick={() => setTheme(option.value)}
+          >
+            {option.icon}
+            {option.label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
