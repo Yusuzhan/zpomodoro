@@ -58,4 +58,16 @@ export const translations: Record<string, { zh: string; en: string }> = {
   'category.things': { zh: '物品', en: 'Things' },
   'category.noise': { zh: '噪音', en: 'Noise' },
   'category.binaural': { zh: '双耳节拍', en: 'Binaural' },
+  'notification.title': { zh: '通知', en: 'Notification' },
+  'notification.enable': { zh: '开启通知', en: 'Enable Notifications' },
+  'notification.pomodoroTitle': { zh: '番茄完成！', en: 'Pomodoro Complete!' },
+  'notification.pomodoroBody': { zh: '休息一下吧', en: 'Take a break' },
+  'notification.shortTitle': { zh: '短休结束', en: 'Short Break Over' },
+  'notification.shortBody': { zh: '准备开始下一个番茄', en: 'Ready for the next pomodoro' },
+  'notification.longTitle': { zh: '长休结束', en: 'Long Break Over' },
+  'notification.longBody': { zh: '准备开始新一轮专注', en: 'Ready for a new focus session' },
+  'notification.permissionDenied': {
+    zh: '通知权限被拒绝，请在浏览器设置中开启',
+    en: 'Notifications blocked. Enable them in browser settings.',
+  },
 };
