@@ -28,6 +28,7 @@ import {
 import { Card, CardContent } from '@/components/ui/card';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStatsStore } from '@/stores/useStatsStore';
+import { useI18n } from '@/i18n/useI18n';
 import type { DailyStats } from '@/types';
 
 /** 视图范围类型 —— 类似于 Android 中 TabLayout 的 tab 模式枚举 */
@@ -41,13 +42,13 @@ interface StatsPanelProps {
 }
 
 /** 格式化秒数为 "HH小时MM分钟" */
-function formatDuration(seconds: number): string {
+function formatDuration(seconds: number, t: (key: string) => string): string {
   const hours = Math.floor(seconds / 3600);
   const minutes = Math.floor((seconds % 3600) / 60);
   if (hours > 0) {
-    return `${hours}小时${minutes}分钟`;
+    return `${hours}${t('stats.hours')}${minutes}${t('stats.minutes')}`;
   }
-  return `${minutes}分钟`;
+  return `${minutes}${t('stats.minutes')}`;
 }
 
 /** 获取今天的日期字符串，格式：YYYY-MM-DD */
@@ -82,6 +83,7 @@ function formatDateLabel(dateStr: string): string {
 }
 
 export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
+  const { t } = useI18n();
   /** 当前选中的视图 —— 类似于 Compose 中的 mutableStateOf(ViewRange.TODAY) */
   const [view, setView] = useState<ViewRange>('today');
   const { dailyStatsRange, loadDailyStatsRange } = useStatsStore();
@@ -178,9 +180,9 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
       long += s.longBreakCount;
     });
     return [
-      { name: '专注', value: pomodoro, color: '#FF6B6B' },
-      { name: '短休息', value: short, color: '#4ECDC4' },
-      { name: '长休息', value: long, color: '#45B7D1' },
+      { name: t('stats.pomodoroMode'), value: pomodoro, color: '#FF6B6B' },
+      { name: t('stats.shortMode'), value: short, color: '#4ECDC4' },
+      { name: t('stats.longMode'), value: long, color: '#45B7D1' },
     ].filter((d) => d.value > 0);
   }, [paddedStats]);
 
@@ -202,21 +204,21 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <SheetContent side="right" className="w-full sm:max-w-sm overflow-y-auto">
         <SheetHeader>
-          <SheetTitle>数据统计</SheetTitle>
+          <SheetTitle>{t('stats.title')}</SheetTitle>
         </SheetHeader>
 
         {/* 视图切换 Tab —— 类似于 Android 的 TabLayout 或 Flutter 的 TabBar */}
         <Tabs value={view} onValueChange={(v) => setView(v as ViewRange)} className="mt-4">
           <TabsList className="grid w-full grid-cols-3">
-            <TabsTrigger value="today">今日</TabsTrigger>
-            <TabsTrigger value="week">本周</TabsTrigger>
-            <TabsTrigger value="month">本月</TabsTrigger>
+            <TabsTrigger value="today">{t('stats.today')}</TabsTrigger>
+            <TabsTrigger value="week">{t('stats.week')}</TabsTrigger>
+            <TabsTrigger value="month">{t('stats.month')}</TabsTrigger>
           </TabsList>
         </Tabs>
 
         {!hasData ? (
           <div className="py-10 text-center text-sm text-muted-foreground">
-            <p>暂无数据，完成几个番茄钟后再来看看吧！</p>
+            <p>{t('stats.noData')}</p>
           </div>
         ) : (
           <div className="mt-4 flex flex-col gap-5">
@@ -224,27 +226,27 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
             <div className="grid grid-cols-3 gap-3">
               <Card>
                 <CardContent className="p-4 text-center">
-                  <div className="text-xs text-muted-foreground mb-1">总专注时长</div>
-                  <div className="text-sm font-bold">{formatDuration(summary.totalFocusTime)}</div>
+                  <div className="text-xs text-muted-foreground mb-1">{t('stats.totalFocus')}</div>
+                  <div className="text-sm font-bold">{formatDuration(summary.totalFocusTime, t)}</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
-                  <div className="text-xs text-muted-foreground mb-1">完成番茄数</div>
+                  <div className="text-xs text-muted-foreground mb-1">{t('stats.pomodoroCount')}</div>
                   <div className="text-sm font-bold">{summary.pomodoroCount}</div>
                 </CardContent>
               </Card>
               <Card>
                 <CardContent className="p-4 text-center">
-                  <div className="text-xs text-muted-foreground mb-1">超时时间</div>
-                  <div className="text-sm font-bold">{formatDuration(summary.totalOvertime)}</div>
+                  <div className="text-xs text-muted-foreground mb-1">{t('stats.overtime')}</div>
+                  <div className="text-sm font-bold">{formatDuration(summary.totalOvertime, t)}</div>
                 </CardContent>
               </Card>
             </div>
 
             {/* 专注趋势折线图 —— 类似于 Android MPAndroidChart 或 Flutter fl_chart */}
             <div>
-              <h3 className="mb-3 text-base font-semibold">专注趋势</h3>
+              <h3 className="mb-3 text-base font-semibold">{t('stats.focusTrend')}</h3>
               <Card className="p-3">
                 <ResponsiveContainer width="100%" height={240}>
                   <LineChart data={lineData}>
@@ -275,7 +277,7 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
 
             {/* 模式分布饼图 */}
             <div>
-              <h3 className="mb-3 text-base font-semibold">模式分布</h3>
+              <h3 className="mb-3 text-base font-semibold">{t('stats.modeDistribution')}</h3>
               <Card className="p-3">
                 <ResponsiveContainer width="100%" height={240}>
                   <PieChart>
@@ -309,10 +311,10 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
 
             {/* 常用音效 TOP5 */}
             <div>
-              <h3 className="mb-3 text-base font-semibold">常用音效 TOP5</h3>
+              <h3 className="mb-3 text-base font-semibold">{t('stats.topSounds')}</h3>
               {topSounds.length === 0 ? (
                 <div className="py-6 text-center text-sm text-muted-foreground">
-                  <p>暂无音效使用记录</p>
+                  <p>{t('stats.noSoundData')}</p>
                 </div>
               ) : (
                 <div className="flex flex-col gap-3">
@@ -336,7 +338,7 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
                           }}
                         />
                         <span className="whitespace-nowrap text-xs text-muted-foreground">
-                          {sound.minutes}分钟
+                          {sound.minutes}{t('stats.minutes')}
                         </span>
                       </div>
                     </Card>
