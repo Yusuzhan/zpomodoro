@@ -17,7 +17,11 @@ export function useNotification() {
       if (!notificationsEnabled) return;
       if (!('Notification' in window)) return;
       if (Notification.permission !== 'granted') return;
-      new Notification(title, { body, icon: '/pomodoro.svg' });
+      try {
+        new Notification(title, { body, icon: '/pomodoro.svg' });
+      } catch {
+        // Some environments throw despite granted permission
+      }
     },
     [notificationsEnabled],
   );

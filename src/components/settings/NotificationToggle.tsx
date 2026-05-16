@@ -36,7 +36,7 @@ export function NotificationToggle() {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
-        <Button variant="ghost" size="sm" className="gap-1">
+        <Button variant="ghost" size="sm" className="gap-1" aria-label={t('notification.title')}>
           {notificationsEnabled ? (
             <Bell className="h-4 w-4" />
           ) : (
@@ -51,7 +51,7 @@ export function NotificationToggle() {
           {notificationsEnabled ? (
             <>
               <BellOff className="mr-2 h-4 w-4" />
-              {t('notification.enable')}
+              {t('notification.disable')}
             </>
           ) : (
             <>
