@@ -13,6 +13,7 @@
 import { useMemo } from 'react';
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { useI18n } from '@/i18n/useI18n';
 
 /** 三种模式 + 超时状态的颜色映射 */
 const MODE_COLORS: Record<string, string> = {
@@ -27,6 +28,7 @@ export function TimerRing() {
   // 类似于在 Compose 中观察 ViewModel 的 state
   const { mode, timeLeft, isOvertime, overtimeSeconds } = useTimerStore();
   const { durations } = useSettingsStore();
+  const { t } = useI18n();
 
   // 当前模式的总时长（用于计算进度百分比）
   const totalDuration = durations[mode];
@@ -110,7 +112,7 @@ export function TimerRing() {
       </div>
       {/* 模式标签 */}
       <div className="mt-2 text-sm uppercase tracking-wider text-muted-foreground">
-        {isOvertime ? 'Overtime' : mode}
+        {isOvertime ? t('timer.overtime') : mode}
       </div>
     </div>
   );
