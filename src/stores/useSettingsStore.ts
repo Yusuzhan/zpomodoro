@@ -38,6 +38,8 @@ interface SettingsState {
   theme: Theme;
   /** 当前语言设置 */
   language: 'zh' | 'en';
+  /** 是否开启浏览器通知 */
+  notificationsEnabled: boolean;
 
   // Action 方法
   setDuration: (mode: TimerMode, seconds: number) => void;
@@ -45,6 +47,7 @@ interface SettingsState {
   setGlobalVolume: (volume: number) => void;
   setTheme: (theme: Theme) => void;
   setLanguage: (language: 'zh' | 'en') => void;
+  setNotificationsEnabled: (enabled: boolean) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -61,6 +64,7 @@ export const useSettingsStore = create<SettingsState>()(
       // 默认使用 Dracula 暗色主题（保持原有暗色体验）
       theme: 'dracula',
       language: detectLanguage(),
+      notificationsEnabled: false,
 
       /**
        * 设置某个模式的时长
@@ -78,6 +82,7 @@ export const useSettingsStore = create<SettingsState>()(
        */
       setTheme: (theme) => set({ theme }),
       setLanguage: (language) => set({ language }),
+      setNotificationsEnabled: (enabled) => set({ notificationsEnabled: enabled }),
     }),
     // localStorage 的 key 名称
     { name: 'pomodoro-settings' }
