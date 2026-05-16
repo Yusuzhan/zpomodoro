@@ -21,6 +21,12 @@ import type { TimerMode } from '@/types';
  */
 export type Theme = 'system' | 'dracula' | 'alucard';
 
+function detectLanguage(): 'zh' | 'en' {
+  const lang = navigator.language.toLowerCase();
+  if (lang.startsWith('zh')) return 'zh';
+  return 'en';
+}
+
 interface SettingsState {
   /** 三种模式的时长配置（秒） */
   durations: Record<TimerMode, number>;
@@ -30,12 +36,15 @@ interface SettingsState {
   globalVolume: number;
   /** 当前主题设置 */
   theme: Theme;
+  /** 当前语言设置 */
+  language: 'zh' | 'en';
 
   // Action 方法
   setDuration: (mode: TimerMode, seconds: number) => void;
   setAlarmVolume: (volume: number) => void;
   setGlobalVolume: (volume: number) => void;
   setTheme: (theme: Theme) => void;
+  setLanguage: (language: 'zh' | 'en') => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -51,6 +60,7 @@ export const useSettingsStore = create<SettingsState>()(
       globalVolume: 0.8,
       // 默认使用 Dracula 暗色主题（保持原有暗色体验）
       theme: 'dracula',
+      language: detectLanguage(),
 
       /**
        * 设置某个模式的时长
@@ -67,6 +77,7 @@ export const useSettingsStore = create<SettingsState>()(
        * 类似于 Android 的 setTheme() 或 Flutter 的 Theme.of(context).copyWith()
        */
       setTheme: (theme) => set({ theme }),
+      setLanguage: (language) => set({ language }),
     }),
     // localStorage 的 key 名称
     { name: 'pomodoro-settings' }
