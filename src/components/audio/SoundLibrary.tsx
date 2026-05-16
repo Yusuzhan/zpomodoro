@@ -16,6 +16,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { SoundCard } from './SoundCard';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { sounds } from '@/data/sounds';
+import { useI18n } from '@/i18n/useI18n';
 
 /** SoundLibrary 的 Props 定义
  * 类似于 Flutter 的构造函数参数
@@ -33,6 +34,20 @@ interface SoundLibraryProps {
  * 类似于在 Android 中使用 NavigationDrawer 并填充自定义 Fragment
  */
 export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
+  const { t } = useI18n();
+
+  const CATEGORY_KEY_MAP: Record<string, string> = {
+    nature: 'category.nature',
+    rain: 'category.rain',
+    urban: 'category.urban',
+    transport: 'category.transport',
+    places: 'category.places',
+    animals: 'category.animals',
+    things: 'category.things',
+    noise: 'category.noise',
+    binaural: 'category.binaural',
+  };
+
   // 从 Zustand Store 读取音效状态和操作方法
   // 类似于 Android 中通过 ViewModel 的 LiveData/StateFlow 观察状态
   const soundStates = useAudioStore((state) => state.sounds);
@@ -121,9 +136,9 @@ export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
     <Sheet open={isOpen} onOpenChange={onClose}>
       <SheetContent side="right" className="w-full sm:max-w-sm">
         <SheetHeader className="mb-4">
-          <SheetTitle>音效库</SheetTitle>
+          <SheetTitle>{t('soundLibrary.title')}</SheetTitle>
           <p className="text-sm text-muted-foreground">
-            已选择 {selectedCount} 个音效
+            {t('soundLibrary.selected')} {selectedCount} {t('soundLibrary.count')}
           </p>
         </SheetHeader>
 
@@ -135,13 +150,13 @@ export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
             className="flex-1 rounded-md bg-primary px-3.5 py-2.5 text-sm font-medium text-primary-foreground transition-all hover:brightness-110 hover:-translate-y-px"
             onClick={handleRandom}
           >
-            🎲 随机选择
+            {t('soundLibrary.random')}
           </button>
           <button
             className="flex-1 rounded-md border border-border bg-secondary px-3.5 py-2.5 text-sm font-medium text-secondary-foreground transition-all hover:bg-destructive/20 hover:border-destructive"
             onClick={handleClearAll}
           >
-            🗑️ 全部清除
+            {t('soundLibrary.clearAll')}
           </button>
         </div>
 
@@ -159,7 +174,7 @@ export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
                     {category.icon}
                   </span>
                   <h3 className="text-[15px] font-semibold text-foreground">
-                    {category.title}
+                    {t(CATEGORY_KEY_MAP[category.id] ?? category.id)}
                   </h3>
                 </div>
 

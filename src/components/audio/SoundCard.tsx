@@ -8,6 +8,7 @@
 import type { Sound } from '@/types';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/i18n/useI18n';
 
 /** SoundCard 的 Props 定义
  * 类似于 Flutter widget 的构造函数参数 或 Android 自定义 View 的自定义属性
@@ -36,6 +37,8 @@ export function SoundCard({
   onToggle,
   onVolumeChange,
 }: SoundCardProps) {
+  const { t } = useI18n();
+
   return (
     <Card
       className={`relative flex flex-col items-center justify-center gap-2 border-2 p-3 pt-4 transition-all hover:-translate-y-0.5 hover:bg-accent/50 min-h-[100px] ${
@@ -103,7 +106,7 @@ export function SoundCard({
             value={volume}
             onChange={(e) => onVolumeChange(parseFloat(e.target.value))}
             className="w-full h-1 cursor-pointer appearance-none rounded bg-muted accent-primary"
-            aria-label={`${sound.label} 音量`}
+            aria-label={`${sound.label} ${t('soundLibrary.volume')}`}
           />
           {/* 音量百分比显示 */}
           <span className="text-[11px] text-muted-foreground">
