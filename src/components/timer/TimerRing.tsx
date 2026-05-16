@@ -68,42 +68,45 @@ export function TimerRing() {
   const strokeDashoffset = circumference - progress * circumference;
 
   return (
-    <div className="relative flex flex-col items-center justify-center">
-      {/* SVG 画布：宽高 = 半径*2 + 边距 */}
-      <svg height={radius * 2 + 20} width={radius * 2 + 20} className="block">
-        {/* 背景圆环（灰色轨道） */}
-        <circle
-          stroke="rgba(255,255,255,0.1)"
-          fill="transparent"
-          strokeWidth={stroke}
-          r={normalizedRadius}
-          cx={radius + 10}
-          cy={radius + 10}
-        />
-        {/* 进度圆环（彩色） */}
-        <circle
-          stroke={color}
-          fill="transparent"
-          strokeWidth={stroke}
-          strokeLinecap="round" /* 圆角端点 */
-          r={normalizedRadius}
-          cx={radius + 10}
-          cy={radius + 10}
-          style={{
-            strokeDasharray: `${circumference} ${circumference}`,
-            strokeDashoffset,
-            transition: 'stroke-dashoffset 1s linear, stroke 0.5s ease',
-            // 从顶部开始（默认从右侧开始，所以旋转 -90 度）
-            transform: 'rotate(-90deg)',
-            transformOrigin: '50% 50%',
-          }}
-        />
-      </svg>
-      {/* 居中显示的时间文字 */}
-      <div className="absolute inset-0 flex items-center justify-center">
-        <span className="text-5xl font-light tracking-widest text-foreground">
-          {displayTime}
-        </span>
+    <div className="flex flex-col items-center justify-center">
+      {/* 圆环 + 时间文字的相对定位容器 */}
+      <div className="relative">
+        {/* SVG 画布：宽高 = 半径*2 + 边距 */}
+        <svg height={radius * 2 + 20} width={radius * 2 + 20} className="block">
+          {/* 背景圆环（灰色轨道） */}
+          <circle
+            stroke="rgba(255,255,255,0.1)"
+            fill="transparent"
+            strokeWidth={stroke}
+            r={normalizedRadius}
+            cx={radius + 10}
+            cy={radius + 10}
+          />
+          {/* 进度圆环（彩色） */}
+          <circle
+            stroke={color}
+            fill="transparent"
+            strokeWidth={stroke}
+            strokeLinecap="round" /* 圆角端点 */
+            r={normalizedRadius}
+            cx={radius + 10}
+            cy={radius + 10}
+            style={{
+              strokeDasharray: `${circumference} ${circumference}`,
+              strokeDashoffset,
+              transition: 'stroke-dashoffset 1s linear, stroke 0.5s ease',
+              // 从顶部开始（默认从右侧开始，所以旋转 -90 度）
+              transform: 'rotate(-90deg)',
+              transformOrigin: '50% 50%',
+            }}
+          />
+        </svg>
+        {/* 居中显示的时间文字 — absolute 覆盖范围仅限圆环容器 */}
+        <div className="absolute inset-0 flex items-center justify-center">
+          <span className="text-5xl font-light tracking-widest text-foreground">
+            {displayTime}
+          </span>
+        </div>
       </div>
       {/* 模式标签 */}
       <div className="mt-2 text-sm uppercase tracking-wider text-muted-foreground">
