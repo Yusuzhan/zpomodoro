@@ -7,7 +7,7 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
-import './styles/global.css';
+import './index.css';
 
 // createRoot 是 React 18 的新 API
 // 类似于 Flutter 的 runApp(MyApp())

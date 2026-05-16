@@ -1,9 +1,155 @@
 /* ============================================
-   入口样式文件 — 由 main.tsx 导入
-   只保留最基础的全局样式，主题相关的变量已移至 global.css
-   类似于 Android 的 base theme（无颜色定义，只有字体等基础属性）
+   Tailwind CSS 入口文件 + 全局主题变量
+   这是整个应用的样式入口，由 main.tsx 导入
    ============================================ */
 
-body {
-  margin: 0;
+/* ---------- Tailwind directives ---------- */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------- 基础层：默认 fallback（无 data-theme 时） ---------- */
+@layer base {
+  :root {
+    --background: 231 15% 18%;       /* #282a36 → Dracula Background */
+    --foreground: 60 30% 96%;        /* #f8f8f2 → Dracula Foreground */
+
+    --card: 232 14% 31%;             /* #44475a → Dracula Current Line */
+    --card-foreground: 60 30% 96%;
+    --popover: 232 14% 31%;
+    --popover-foreground: 60 30% 96%;
+
+    --primary: 326 100% 74%;         /* #ff79c6 → Dracula Pink */
+    --primary-foreground: 231 15% 18%;
+
+    --secondary: 232 14% 31%;        /* #44475a */
+    --secondary-foreground: 60 30% 96%;
+
+    --muted: 232 14% 31%;
+    --muted-foreground: 225 27% 51%; /* #6272a4 → Dracula Comment */
+
+    --accent: 265 89% 78%;           /* #bd93f9 → Dracula Purple */
+    --accent-foreground: 60 30% 96%;
+
+    --destructive: 0 100% 67%;       /* #ff5555 → Dracula Red */
+    --destructive-foreground: 60 30% 96%;
+
+    --border: 0 0% 100% / 0.1;
+    --input: 0 0% 100% / 0.15;
+    --ring: 326 100% 74%;
+    --radius: 0.75rem;
+
+    /* 向后兼容的旧版自定义变量 */
+    --bg-primary: #282a36;
+    --bg-secondary: #44475a;
+    --bg-tertiary: #6272a4;
+    --text-primary: #ff79c6;
+    --text-secondary: #6272a4;
+    --text-light: #f8f8f2;
+    --color-pomodoro: #ff5555;
+    --color-short: #8be9fd;
+    --color-long: #bd93f9;
+    --color-overtime: #ffb86c;
+    --transition-fast: 0.2s ease;
+  }
+
+  html[data-theme="dracula"] {
+    --background: 231 15% 18%;
+    --foreground: 60 30% 96%;
+    --card: 232 14% 31%;
+    --card-foreground: 60 30% 96%;
+    --popover: 232 14% 31%;
+    --popover-foreground: 60 30% 96%;
+    --primary: 326 100% 74%;
+    --primary-foreground: 231 15% 18%;
+    --secondary: 232 14% 31%;
+    --secondary-foreground: 60 30% 96%;
+    --muted: 232 14% 31%;
+    --muted-foreground: 225 27% 51%;
+    --accent: 265 89% 78%;
+    --accent-foreground: 60 30% 96%;
+    --destructive: 0 100% 67%;
+    --destructive-foreground: 60 30% 96%;
+    --border: 0 0% 100% / 0.1;
+    --input: 0 0% 100% / 0.15;
+    --ring: 326 100% 74%;
+
+    --bg-primary: #282a36;
+    --bg-secondary: #44475a;
+    --bg-tertiary: #6272a4;
+    --text-primary: #ff79c6;
+    --text-secondary: #6272a4;
+    --text-light: #f8f8f2;
+    --color-pomodoro: #ff5555;
+    --color-short: #8be9fd;
+    --color-long: #bd93f9;
+    --color-overtime: #ffb86c;
+  }
+
+  html[data-theme="alucard"] {
+    --background: 0 0% 100%;
+    --foreground: 240 6% 10%;
+    --card: 240 5% 96%;
+    --card-foreground: 240 6% 10%;
+    --popover: 240 5% 96%;
+    --popover-foreground: 240 6% 10%;
+    --primary: 265 89% 78%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 6% 90%;
+    --secondary-foreground: 240 6% 10%;
+    --muted: 240 6% 90%;
+    --muted-foreground: 240 4% 46%;
+    --accent: 326 100% 74%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 100% 67%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 0 0% 0% / 0.1;
+    --input: 0 0% 0% / 0.1;
+    --ring: 265 89% 78%;
+
+    --bg-primary: #ffffff;
+    --bg-secondary: #f2f2f7;
+    --bg-tertiary: #e5e5ea;
+    --text-primary: #bd93f9;
+    --text-secondary: #8e8e93;
+    --text-light: #1c1c1e;
+    --color-pomodoro: #ff5555;
+    --color-short: #50fa7b;
+    --color-long: #bd93f9;
+    --color-overtime: #ffb86c;
+  }
+
+  * {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+    border-color: hsl(var(--border));
+  }
+
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    min-height: 100vh;
+    overflow-x: hidden;
+    transition: background-color 0.2s ease, color 0.2s ease;
+  }
+
+  button {
+    cursor: pointer;
+    border: none;
+    background: none;
+    color: inherit;
+    font-family: inherit;
+  }
+
+  input {
+    font-family: inherit;
+  }
+}
+
+@layer utilities {
+  .pb-safe {
+    padding-bottom: 100px;
+  }
 }
