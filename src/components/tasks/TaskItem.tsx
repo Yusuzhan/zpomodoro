@@ -9,6 +9,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Button } from '@/components/ui/button';
 import { Trash2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { useI18n } from '@/i18n/useI18n';
 
 /**
  * TaskItem 组件的 Props 定义
@@ -39,6 +40,7 @@ export function TaskItem({
   onDelete,
   onSetCurrent,
 }: TaskItemProps) {
+  const { t } = useI18n();
   return (
     <div
       className={cn(
@@ -78,7 +80,7 @@ export function TaskItem({
         {/* 当前任务徽章 — 仅当该任务就是当前任务时显示 */}
         {isCurrent && (
           <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
-            当前任务
+            {t('taskItem.currentTask')}
           </span>
         )}
 
@@ -91,9 +93,9 @@ export function TaskItem({
               e.stopPropagation();
               onSetCurrent();
             }}
-            title="设为当前任务"
+            title={t('taskItem.setCurrent')}
           >
-            当前
+            {t('taskItem.setCurrent')}
           </Button>
         )}
 
@@ -105,7 +107,7 @@ export function TaskItem({
             e.stopPropagation();
             onDelete();
           }}
-          title="删除任务"
+          title={t('taskItem.delete')}
         >
           <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
         </Button>

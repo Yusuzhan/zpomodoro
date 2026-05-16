@@ -16,6 +16,7 @@ import { ScrollArea } from '@/components/ui/scroll-area';
 import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { useTaskStore } from '@/stores/useTaskStore';
+import { useI18n } from '@/i18n/useI18n';
 import { TaskItem } from './TaskItem';
 
 /**
@@ -42,6 +43,7 @@ export function TaskList({ isOpen, onClose }: TaskListProps) {
   // ==========================================
   const { tasks, loadTasks, addTask, toggleTask, deleteTask, setCurrentTask } =
     useTaskStore();
+  const { t } = useI18n();
 
   // ==========================================
   // 本地表单状态 — useState 相当于 Compose 的 remember { mutableStateOf(...) }
@@ -97,26 +99,26 @@ export function TaskList({ isOpen, onClose }: TaskListProps) {
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
       <SheetContent side="left" className="w-full sm:max-w-sm flex flex-col">
         <SheetHeader>
-          <SheetTitle>任务列表</SheetTitle>
+          <SheetTitle>{t('taskList.title')}</SheetTitle>
         </SheetHeader>
 
         <div className="mt-4 flex flex-1 flex-col gap-5 min-h-0">
           {/* ========== 统计栏 ========== */}
           <div className="text-sm text-muted-foreground">
-            已完成 {completedCount} / 共 {totalCount}
+            {t('taskList.completed')} {completedCount} / {t('taskList.total')} {totalCount}
           </div>
 
           {/* ========== 添加任务表单 ========== */}
           <div className="flex flex-col gap-2.5">
             <Input
-              placeholder="输入任务名称..."
+              placeholder={t('taskList.placeholder')}
               value={title}
               onChange={(e) => setTitle(e.target.value)}
               onKeyDown={handleKeyDown}
             />
             <div className="flex items-center justify-between gap-3">
               <label className="flex flex-1 items-center gap-2 text-sm text-muted-foreground">
-                预估番茄钟：
+                {t('taskList.estimated')}:
                 <input
                   type="number"
                   className="h-9 w-16 rounded-md border border-input bg-background px-2 text-center text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
@@ -132,7 +134,7 @@ export function TaskList({ isOpen, onClose }: TaskListProps) {
                   }}
                 />
               </label>
-              <Button onClick={handleAddTask}>添加</Button>
+              <Button onClick={handleAddTask}>{t('taskList.add')}</Button>
             </div>
           </div>
 
@@ -140,7 +142,7 @@ export function TaskList({ isOpen, onClose }: TaskListProps) {
           {tasks.length === 0 ? (
             // 空状态 — 类似于 Android 的 EmptyView 或 Flutter 中的 if (list.isEmpty) 分支
             <div className="flex items-center justify-center py-10 text-center text-sm text-muted-foreground">
-              <p>还没有任务，添加一个开始专注吧！</p>
+              <p>{t('taskList.empty')}</p>
             </div>
           ) : (
             <ScrollArea className="flex-1 min-h-0">
