@@ -1,0 +1,250 @@
+/* ============================================
+   SongLibrary 样式 — 歌曲库抽屉内的歌曲列表
+   类似于 Android 的 RecyclerView item layout XML
+   或 Flutter 的 ListTile + Container 组合样式
+   使用 CSS Modules 实现样式隔离
+   ============================================ */
+
+/* 抽屉头部区域 — 固定在列表上方 */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 20px;
+  padding-right: 32px; /* 给关闭按钮留出空间 */
+}
+
+/* 标题文本 — 类似于 Android 的 TextView @style/TextAppearance.Headline */
+.title {
+  font-size: 20px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin: 0;
+}
+
+/* 副标题 — 播放状态和歌曲数量 */
+.subtitle {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* 歌曲列表容器 — 纵向排列
+   类似于 Android 的 RecyclerView（LinearLayoutManager.VERTICAL）
+*/
+.list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+/* 单个歌曲条目 — 类似于 Android 的 ListTile / CardView
+   或 Flutter 的 ListTile + Card
+*/
+.item {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 14px 16px;
+  background: var(--bg-tertiary);
+  border: 2px solid transparent;
+  border-radius: var(--border-radius);
+  transition: all var(--transition-fast);
+  cursor: pointer;
+}
+
+/* 悬浮效果 — 类似于 Android 的 stateListAnimator 或 Flutter 的 InkWell */
+.item:hover {
+  background: rgba(255, 255, 255, 0.08);
+  transform: translateY(-1px);
+}
+
+/* 选中状态 — 边框高亮 + 背景色变化
+   类似于 Android 的 selected 状态 drawable 或 Flutter 的 selectedTileColor
+*/
+.selected {
+  border-color: var(--text-primary);
+  background: rgba(233, 69, 96, 0.08);
+}
+
+/* 歌曲信息主行 — 图标 + 文本 + 标签 */
+.itemMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* 左侧播放指示器 — 类似于 Android 的 RadioButton */
+.indicator {
+  width: 32px;
+  height: 32px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.06);
+  flex-shrink: 0;
+}
+
+/* 播放中/暂停状态的图标 */
+.playingIcon {
+  font-size: 14px;
+  color: var(--text-primary);
+}
+
+/* 未选中状态的图标 */
+.idleIcon {
+  font-size: 16px;
+  color: var(--text-secondary);
+}
+
+/* 文本信息容器 — 标题和艺术家纵向排列 */
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1; /* 占据剩余空间，类似于 Android 的 layout_weight=1 */
+  min-width: 0; /* 防止 flex 子项溢出 */
+}
+
+/* 歌曲标题 — 主文本 */
+.songTitle {
+  font-size: 15px;
+  font-weight: 500;
+  color: var(--text-light);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis; /* 超出显示省略号 */
+}
+
+/* 艺术家名 — 次要文本 */
+.songArtist {
+  font-size: 13px;
+  color: var(--text-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* 当前播放标签 — 类似于 Android 的 Chip 或 Badge */
+.badge {
+  font-size: 11px;
+  font-weight: 500;
+  color: var(--text-primary);
+  background: rgba(233, 69, 96, 0.15);
+  padding: 4px 8px;
+  border-radius: 999px; /* 完全圆角，类似于 pill shape */
+  flex-shrink: 0;
+}
+
+/* 音量控制行 — 选中后展开显示 */
+.volumeRow {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-top: 4px;
+  animation: slideDown 0.2s ease; /* 展开动画 */
+}
+
+/* 音量标签文本 */
+.volumeLabel {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  width: 32px;
+}
+
+/* 音量百分比 */
+.volumeValue {
+  font-size: 12px;
+  color: var(--text-secondary);
+  flex-shrink: 0;
+  width: 36px;
+  text-align: right;
+}
+
+/* 音量滑块 — 自定义 range input 外观
+   类似于 Android 的 SeekBar style 或 Flutter 的 SliderTheme
+*/
+.slider {
+  flex: 1;
+  height: 4px;
+  -webkit-appearance: none;
+  appearance: none;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+
+/* WebKit 滑块 thumb — 滑块上的圆形按钮 */
+.slider::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  background: var(--text-primary);
+  border-radius: 50%;
+  cursor: pointer;
+  transition: transform var(--transition-fast);
+}
+
+.slider::-webkit-slider-thumb:hover {
+  transform: scale(1.2);
+}
+
+/* Firefox 滑块 thumb */
+.slider::-moz-range-thumb {
+  width: 14px;
+  height: 14px;
+  background: var(--text-primary);
+  border-radius: 50%;
+  border: none;
+  cursor: pointer;
+}
+
+/* 展开动画 — 类似于 Android 的 LayoutTransition 或 Flutter 的 AnimatedContainer */
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* 空列表状态 — 居中显示提示 */
+.empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 48px 24px;
+  text-align: center;
+  color: var(--text-secondary);
+}
+
+/* 空状态图标 */
+.emptyIcon {
+  font-size: 40px;
+  opacity: 0.6;
+}
+
+/* 空状态标题 */
+.emptyTitle {
+  font-size: 16px;
+  font-weight: 500;
+  color: var(--text-light);
+  margin: 0;
+}
+
+/* 空状态描述 */
+.emptyDesc {
+  font-size: 13px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  max-width: 260px;
+  margin: 0;
+}
