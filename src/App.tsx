@@ -17,7 +17,6 @@ import { AudioBar } from '@/components/audio/AudioBar';
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore, type Theme } from '@/stores/useSettingsStore';
 import { useInterval } from '@/hooks/useInterval';
-import styles from './App.module.css';
 
 /** 根据 theme 设置和系统偏好，计算出实际应用的 data-theme 值
  *  当 theme='system' 时，读取 matchMedia('prefers-color-scheme: dark') 判断
@@ -135,7 +134,7 @@ export default function App() {
     // 类似于 Android 的 CoordinatorLayout + AppBarLayout + Content
     // 或 Flutter 的 Scaffold（AppBar + Body + BottomSheet）
     // ==========================================
-    <div className={styles.app}>
+    <div className="min-h-screen flex flex-col pb-safe">
       {/*
         顶部导航栏 — 类似于 Android 的 TopAppBar / Flutter 的 AppBar
         传入 4 个回调，点击按钮时打开对应的抽屉
@@ -153,7 +152,7 @@ export default function App() {
         类似于 Android 的 FrameLayout 中放置 Fragment 的 content 区域
         或 Flutter 的 Scaffold.body
       */}
-      <main className={styles.main}>
+      <main className="flex-1 flex flex-col items-center justify-center px-5 py-10 pb-safe">
         <TimerRing />
         <TimerControls />
         <TimerTabs />
