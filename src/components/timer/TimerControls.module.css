@@ -1,0 +1,19 @@
+.controls {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.btn {
+  padding: 12px 28px;
+  border-radius: var(--border-radius);
+  background: var(--text-primary);
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  transition: opacity var(--transition-fast);
+}
+
+.btn:hover {
+  opacity: 0.9;
+}
