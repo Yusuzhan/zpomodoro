@@ -6,10 +6,17 @@
 // ============================================
 
 import { useEffect, useState } from 'react';
-import { Drawer } from '@/components/layout/Drawer';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { ScrollArea } from '@/components/ui/scroll-area';
+import { Input } from '@/components/ui/input';
+import { Button } from '@/components/ui/button';
 import { useTaskStore } from '@/stores/useTaskStore';
 import { TaskItem } from './TaskItem';
-import styles from './TaskList.module.css';
 
 /**
  * TaskList 组件的 Props
@@ -87,71 +94,72 @@ export function TaskList({ isOpen, onClose }: TaskListProps) {
   const totalCount = tasks.length;
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} position="left">
-      <div className={styles.container}>
-        {/* ========== 标题栏 ========== */}
-        <div className={styles.header}>
-          <h2 className={styles.title}>任务列表</h2>
-          <span className={styles.stats}>
+    <Sheet open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <SheetContent side="left" className="w-full sm:max-w-sm flex flex-col">
+        <SheetHeader>
+          <SheetTitle>任务列表</SheetTitle>
+        </SheetHeader>
+
+        <div className="mt-4 flex flex-1 flex-col gap-5 min-h-0">
+          {/* ========== 统计栏 ========== */}
+          <div className="text-sm text-muted-foreground">
             已完成 {completedCount} / 共 {totalCount}
-          </span>
-        </div>
+          </div>
 
-        {/* ========== 添加任务表单 ========== */}
-        <div className={styles.form}>
-          <input
-            type="text"
-            className={styles.input}
-            placeholder="输入任务名称..."
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={handleKeyDown}
-          />
-          <div className={styles.formRow}>
-            <label className={styles.numberLabel}>
-              预估番茄钟：
-              <input
-                type="number"
-                className={styles.numberInput}
-                min={1}
-                max={10}
-                value={estimatedPomodoros}
-                onChange={(e) => {
-                  const val = parseInt(e.target.value, 10);
-                  if (!Number.isNaN(val)) {
-                    // 限制范围在 1~10，类似于 Android NumberPicker 的 setMinValue/setMaxValue
-                    setEstimatedPomodoros(Math.min(Math.max(val, 1), 10));
-                  }
-                }}
-              />
-            </label>
-            <button className={styles.addBtn} onClick={handleAddTask}>
-              添加
-            </button>
+          {/* ========== 添加任务表单 ========== */}
+          <div className="flex flex-col gap-2.5">
+            <Input
+              placeholder="输入任务名称..."
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              onKeyDown={handleKeyDown}
+            />
+            <div className="flex items-center justify-between gap-3">
+              <label className="flex flex-1 items-center gap-2 text-sm text-muted-foreground">
+                预估番茄钟：
+                <input
+                  type="number"
+                  className="h-9 w-16 rounded-md border border-input bg-background px-2 text-center text-sm outline-none focus-visible:ring-2 focus-visible:ring-ring"
+                  min={1}
+                  max={10}
+                  value={estimatedPomodoros}
+                  onChange={(e) => {
+                    const val = parseInt(e.target.value, 10);
+                    if (!Number.isNaN(val)) {
+                      // 限制范围在 1~10，类似于 Android NumberPicker 的 setMinValue/setMaxValue
+                      setEstimatedPomodoros(Math.min(Math.max(val, 1), 10));
+                    }
+                  }}
+                />
+              </label>
+              <Button onClick={handleAddTask}>添加</Button>
+            </div>
           </div>
-        </div>
 
-        {/* ========== 任务列表 ========== */}
-        {tasks.length === 0 ? (
-          // 空状态 — 类似于 Android 的 EmptyView 或 Flutter 中的 if (list.isEmpty) 分支
-          <div className={styles.emptyState}>
-            <p>还没有任务，添加一个开始专注吧！</p>
-          </div>
-        ) : (
-          <div className={styles.list}>
-            {tasks.map((task) => (
-              <TaskItem
-                key={task.id}
-                task={task}
-                isCurrent={task.isCurrent}
-                onToggle={() => toggleTask(task.id)}
-                onDelete={() => deleteTask(task.id)}
-                onSetCurrent={() => setCurrentTask(task.id)}
-              />
-            ))}
-          </div>
-        )}
-      </div>
-    </Drawer>
+          {/* ========== 任务列表 ========== */}
+          {tasks.length === 0 ? (
+            // 空状态 — 类似于 Android 的 EmptyView 或 Flutter 中的 if (list.isEmpty) 分支
+            <div className="flex items-center justify-center py-10 text-center text-sm text-muted-foreground">
+              <p>还没有任务，添加一个开始专注吧！</p>
+            </div>
+          ) : (
+            <ScrollArea className="flex-1 min-h-0">
+              <div className="flex flex-col gap-2.5 pb-4 pr-3">
+                {tasks.map((task) => (
+                  <TaskItem
+                    key={task.id}
+                    task={task}
+                    isCurrent={task.isCurrent}
+                    onToggle={() => toggleTask(task.id)}
+                    onDelete={() => deleteTask(task.id)}
+                    onSetCurrent={() => setCurrentTask(task.id)}
+                  />
+                ))}
+              </div>
+            </ScrollArea>
+          )}
+        </div>
+      </SheetContent>
+    </Sheet>
   );
 }

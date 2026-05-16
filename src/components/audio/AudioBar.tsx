@@ -15,7 +15,11 @@ import { Howl } from 'howler';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { getSoundSrc } from '@/data/sounds';
-import styles from './AudioBar.module.css';
+import { Card } from '@/components/ui/card';
+import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Progress } from '@/components/ui/progress';
+import { Volume2, VolumeX } from 'lucide-react';
 
 export function AudioBar() {
   const {
@@ -133,53 +137,60 @@ export function AudioBar() {
     };
   }, [currentSong, songVolume, globalVolume, isPlaying, setCurrentSong]);
 
-  /** 全部暂停/播放切换 */
-  const handleToggleAll = () => {
-    togglePlay();
-  };
-
   return (
-    <div className={styles.bar}>
-      {/* 全局音量行 */}
-      <div className={styles.row}>
-        <span className={styles.label}>🔊 主音量</span>
-        <input
-          type="range"
-          min={0}
-          max={1}
-          step={0.01}
-          value={globalVolume}
-          onChange={(e) => setGlobalVolume(parseFloat(e.target.value))}
-          className={styles.slider}
-        />
-        <span>{Math.round(globalVolume * 100)}%</span>
-      </div>
-
-      {/* 当前播放的音效列表 */}
-      <div className={styles.row}>
-        <span className={styles.label}>音效:</span>
-        {selectedSounds.length === 0 && <span className={styles.muted}>无</span>}
-        {selectedSounds.map(([id, config]) => (
-          <span key={id} className={styles.tag}>
-            {id} {Math.round(config.volume * 100)}%
+    <Card className="fixed bottom-0 left-0 right-0 z-50 rounded-none border-t">
+      <div className="flex flex-col gap-2 px-6 py-3">
+        {/* 全局音量行 */}
+        <div className="flex items-center gap-3 text-sm">
+          {isPlaying ? (
+            <Volume2 className="h-4 w-4 text-muted-foreground" />
+          ) : (
+            <VolumeX className="h-4 w-4 text-muted-foreground" />
+          )}
+          <span className="min-w-[48px] text-muted-foreground">主音量</span>
+          <Slider
+            value={[globalVolume]}
+            max={1}
+            step={0.01}
+            onValueChange={([v]) => setGlobalVolume(v)}
+            className="w-32"
+          />
+          <span className="w-10 text-right text-sm text-muted-foreground">
+            {Math.round(globalVolume * 100)}%
           </span>
-        ))}
-      </div>
-
-      {/* 当前播放的歌曲 */}
-      {currentSong && (
-        <div className={styles.row}>
-          <span className={styles.label}>歌曲:</span>
-          <span>{currentSong}</span>
-          <div className={styles.progressBar}>
-            <div className={styles.progressFill} style={{ width: `${songProgress * 100}%` }} />
+          <div className="ml-auto flex items-center gap-2">
+            <span className="text-xs text-muted-foreground">
+              {isPlaying ? '播放中' : '已暂停'}
+            </span>
+            <Switch
+              checked={isPlaying}
+              onCheckedChange={() => togglePlay()}
+            />
           </div>
         </div>
-      )}
 
-      <button className={styles.toggleBtn} onClick={handleToggleAll}>
-        {isPlaying ? '⏸ 全部暂停' : '▶ 全部播放'}
-      </button>
-    </div>
+        {/* 当前播放的音效列表 */}
+        <div className="flex items-center gap-3 text-sm">
+          <span className="min-w-[48px] text-muted-foreground">音效:</span>
+          {selectedSounds.length === 0 && (
+            <span className="text-xs italic text-muted-foreground">无</span>
+          )}
+          {selectedSounds.map(([id, config]) => (
+            <span key={id} className="rounded bg-secondary px-2 py-0.5 text-xs">
+              {id} {Math.round(config.volume * 100)}%
+            </span>
+          ))}
+        </div>
+
+        {/* 当前播放的歌曲 */}
+        {currentSong && (
+          <div className="flex items-center gap-3 text-sm">
+            <span className="min-w-[48px] text-muted-foreground">歌曲:</span>
+            <span className="max-w-[200px] truncate text-sm">{currentSong}</span>
+            <Progress value={songProgress * 100} className="h-1.5 flex-1" />
+          </div>
+        )}
+      </div>
+    </Card>
   );
 }

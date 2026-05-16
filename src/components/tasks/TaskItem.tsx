@@ -5,7 +5,10 @@
 // ============================================
 
 import type { Task } from '@/types';
-import styles from './TaskItem.module.css';
+import { Checkbox } from '@/components/ui/checkbox';
+import { Button } from '@/components/ui/button';
+import { Trash2 } from 'lucide-react';
+import { cn } from '@/lib/utils';
 
 /**
  * TaskItem 组件的 Props 定义
@@ -38,42 +41,52 @@ export function TaskItem({
 }: TaskItemProps) {
   return (
     <div
-      className={`${styles.item} ${isCurrent ? styles.currentItem : ''} ${
-        task.isCompleted ? styles.completedItem : ''
-      }`}
+      className={cn(
+        'flex items-center gap-3 rounded-lg border border-transparent bg-secondary px-4 py-3 transition-colors',
+        isCurrent && 'border-l-4 border-l-primary bg-muted',
+        task.isCompleted && 'opacity-60'
+      )}
+      onClick={() => {
+        if (!isCurrent && !task.isCompleted) onSetCurrent();
+      }}
     >
       {/* 左侧复选框 — 用于标记任务完成/未完成 */}
-      <label className={styles.checkboxWrapper}>
-        <input
-          type="checkbox"
-          className={styles.checkbox}
+      <div onClick={(e) => e.stopPropagation()}>
+        <Checkbox
           checked={task.isCompleted}
-          onChange={onToggle}
-          // 阻止事件冒泡，避免点击复选框时触发卡片的其他点击逻辑
-          onClick={(e) => e.stopPropagation()}
+          onCheckedChange={onToggle}
         />
-        <span className={styles.checkmark} />
-      </label>
+      </div>
 
       {/* 中间内容区：标题 + 番茄钟计数 */}
-      <div className={styles.content}>
-        <span className={styles.title}>
+      <div className="flex min-w-0 flex-1 flex-col gap-1">
+        <span
+          className={cn(
+            'truncate text-sm font-medium',
+            task.isCompleted && 'line-through text-muted-foreground'
+          )}
+        >
           {task.title}
         </span>
-        <span className={styles.pomodoroCount}>
+        <span className="text-xs text-muted-foreground">
           {task.completedPomodoros} / {task.estimatedPomodoros} 🍅
         </span>
       </div>
 
       {/* 右侧操作区 */}
-      <div className={styles.actions}>
+      <div className="flex flex-shrink-0 items-center gap-2">
         {/* 当前任务徽章 — 仅当该任务就是当前任务时显示 */}
-        {isCurrent && <span className={styles.currentBadge}>当前任务</span>}
+        {isCurrent && (
+          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-semibold text-primary">
+            当前任务
+          </span>
+        )}
 
         {/* 设为当前按钮 — 如果不是当前任务且未完成，则显示 */}
         {!isCurrent && !task.isCompleted && (
-          <button
-            className={styles.setCurrentBtn}
+          <Button
+            variant="ghost"
+            size="sm"
             onClick={(e) => {
               e.stopPropagation();
               onSetCurrent();
@@ -81,20 +94,21 @@ export function TaskItem({
             title="设为当前任务"
           >
             当前
-          </button>
+          </Button>
         )}
 
         {/* 删除按钮 */}
-        <button
-          className={styles.deleteBtn}
+        <Button
+          variant="ghost"
+          size="icon"
           onClick={(e) => {
             e.stopPropagation();
             onDelete();
           }}
           title="删除任务"
         >
-          🗑️
-        </button>
+          <Trash2 className="h-4 w-4 text-muted-foreground hover:text-destructive" />
+        </Button>
       </div>
     </div>
   );

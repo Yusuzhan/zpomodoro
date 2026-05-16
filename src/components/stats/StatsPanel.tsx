@@ -19,10 +19,16 @@ import {
   Cell,
   Legend,
 } from 'recharts';
-import { Drawer } from '@/components/layout/Drawer';
+import {
+  Sheet,
+  SheetContent,
+  SheetHeader,
+  SheetTitle,
+} from '@/components/ui/sheet';
+import { Card, CardContent } from '@/components/ui/card';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useStatsStore } from '@/stores/useStatsStore';
 import type { DailyStats } from '@/types';
-import styles from './StatsPanel.module.css';
 
 /** 视图范围类型 —— 类似于 Android 中 TabLayout 的 tab 模式枚举 */
 type ViewRange = 'today' | 'week' | 'month';
@@ -193,62 +199,53 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
   }, [paddedStats]);
 
   return (
-    <Drawer isOpen={isOpen} onClose={onClose} position="right">
-      <div className={styles.container}>
-        <h2 className={styles.title}>数据统计</h2>
+    <Sheet open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
+      <SheetContent side="right" className="w-full sm:max-w-sm overflow-y-auto">
+        <SheetHeader>
+          <SheetTitle>数据统计</SheetTitle>
+        </SheetHeader>
 
         {/* 视图切换 Tab —— 类似于 Android 的 TabLayout 或 Flutter 的 TabBar */}
-        <div className={styles.tabs}>
-          <button
-            className={`${styles.tab} ${view === 'today' ? styles.activeTab : ''}`}
-            onClick={() => setView('today')}
-          >
-            今日
-          </button>
-          <button
-            className={`${styles.tab} ${view === 'week' ? styles.activeTab : ''}`}
-            onClick={() => setView('week')}
-          >
-            本周
-          </button>
-          <button
-            className={`${styles.tab} ${view === 'month' ? styles.activeTab : ''}`}
-            onClick={() => setView('month')}
-          >
-            本月
-          </button>
-        </div>
+        <Tabs value={view} onValueChange={(v) => setView(v as ViewRange)} className="mt-4">
+          <TabsList className="grid w-full grid-cols-3">
+            <TabsTrigger value="today">今日</TabsTrigger>
+            <TabsTrigger value="week">本周</TabsTrigger>
+            <TabsTrigger value="month">本月</TabsTrigger>
+          </TabsList>
+        </Tabs>
 
         {!hasData ? (
-          <div className={styles.emptyState}>
+          <div className="py-10 text-center text-sm text-muted-foreground">
             <p>暂无数据，完成几个番茄钟后再来看看吧！</p>
           </div>
         ) : (
-          <>
-            {/* 汇总卡片行 —— 类似于 Android 的 RecyclerView 横向排列 CardView */}
-            <div className={styles.summaryRow}>
-              <div className={styles.summaryCard}>
-                <div className={styles.cardLabel}>总专注时长</div>
-                <div className={styles.cardValue}>
-                  {formatDuration(summary.totalFocusTime)}
-                </div>
-              </div>
-              <div className={styles.summaryCard}>
-                <div className={styles.cardLabel}>完成番茄数</div>
-                <div className={styles.cardValue}>{summary.pomodoroCount}</div>
-              </div>
-              <div className={styles.summaryCard}>
-                <div className={styles.cardLabel}>超时时间</div>
-                <div className={styles.cardValue}>
-                  {formatDuration(summary.totalOvertime)}
-                </div>
-              </div>
+          <div className="mt-4 flex flex-col gap-5">
+            {/* 汇总卡片行 —— 类似于横向滚动的 RecyclerView 里放 CardView */}
+            <div className="grid grid-cols-3 gap-3">
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-xs text-muted-foreground mb-1">总专注时长</div>
+                  <div className="text-sm font-bold">{formatDuration(summary.totalFocusTime)}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-xs text-muted-foreground mb-1">完成番茄数</div>
+                  <div className="text-sm font-bold">{summary.pomodoroCount}</div>
+                </CardContent>
+              </Card>
+              <Card>
+                <CardContent className="p-4 text-center">
+                  <div className="text-xs text-muted-foreground mb-1">超时时间</div>
+                  <div className="text-sm font-bold">{formatDuration(summary.totalOvertime)}</div>
+                </CardContent>
+              </Card>
             </div>
 
             {/* 专注趋势折线图 —— 类似于 Android MPAndroidChart 或 Flutter fl_chart */}
-            <div className={styles.section}>
-              <h3 className={styles.sectionTitle}>专注趋势</h3>
-              <div className={styles.chartWrapper}>
+            <div>
+              <h3 className="mb-3 text-base font-semibold">专注趋势</h3>
+              <Card className="p-3">
                 <ResponsiveContainer width="100%" height={240}>
                   <LineChart data={lineData}>
                     <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
@@ -273,13 +270,13 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
                     />
                   </LineChart>
                 </ResponsiveContainer>
-              </div>
+              </Card>
             </div>
 
             {/* 模式分布饼图 */}
-            <div className={styles.section}>
-              <h3 className={styles.sectionTitle}>模式分布</h3>
-              <div className={styles.chartWrapper}>
+            <div>
+              <h3 className="mb-3 text-base font-semibold">模式分布</h3>
+              <Card className="p-3">
                 <ResponsiveContainer width="100%" height={240}>
                   <PieChart>
                     <Pie
@@ -307,27 +304,29 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
                     <Legend wrapperStyle={{ color: '#a0a0a0' }} />
                   </PieChart>
                 </ResponsiveContainer>
-              </div>
+              </Card>
             </div>
 
             {/* 常用音效 TOP5 */}
-            <div className={styles.section}>
-              <h3 className={styles.sectionTitle}>常用音效 TOP5</h3>
+            <div>
+              <h3 className="mb-3 text-base font-semibold">常用音效 TOP5</h3>
               {topSounds.length === 0 ? (
-                <div className={styles.emptyState}>
+                <div className="py-6 text-center text-sm text-muted-foreground">
                   <p>暂无音效使用记录</p>
                 </div>
               ) : (
-                <div className={styles.soundList}>
+                <div className="flex flex-col gap-3">
                   {topSounds.map((sound, index) => (
-                    <div key={sound.id} className={styles.soundItem}>
-                      <div className={styles.soundInfo}>
-                        <span className={styles.soundRank}>{index + 1}</span>
-                        <span className={styles.soundName}>{sound.id}</span>
+                    <Card key={sound.id} className="p-3">
+                      <div className="flex items-center gap-2 mb-2">
+                        <span className="inline-flex h-5 w-5 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
+                          {index + 1}
+                        </span>
+                        <span className="text-sm font-medium">{sound.id}</span>
                       </div>
-                      <div className={styles.soundBarWrapper}>
+                      <div className="flex items-center gap-2">
                         <div
-                          className={styles.soundBar}
+                          className="h-2 rounded-full bg-primary transition-all"
                           style={{
                             width: `${
                               topSounds[0].minutes > 0
@@ -336,18 +335,18 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
                             }%`,
                           }}
                         />
-                        <span className={styles.soundMinutes}>
+                        <span className="whitespace-nowrap text-xs text-muted-foreground">
                           {sound.minutes}分钟
                         </span>
                       </div>
-                    </div>
+                    </Card>
                   ))}
                 </div>
               )}
             </div>
-          </>
+          </div>
         )}
-      </div>
-    </Drawer>
+      </SheetContent>
+    </Sheet>
   );
 }
