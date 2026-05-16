@@ -1,0 +1,127 @@
+/* ============================================
+   SoundLibrary 样式
+   音效库抽屉的整体布局和分类网格样式
+   类似于 Android 的 CoordinatorLayout + RecyclerView
+   ============================================ */
+
+/* 头部区域 — 固定在顶部的标题栏 */
+.header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 16px;
+  padding-top: 32px; /* 为 Drawer 的关闭按钮留出空间 */
+}
+
+/* 标题 — 大字号强调 */
+.title {
+  font-size: 22px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin: 0;
+}
+
+/* 已选择计数器 — 次要信息色 */
+.counter {
+  font-size: 13px;
+  color: var(--text-secondary);
+}
+
+/* 操作按钮栏 — 水平排列 */
+.actions {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+/* 按钮基础样式 — 类似于 Android 的 MaterialButton */
+.actions button {
+  flex: 1;
+  padding: 10px 14px;
+  border-radius: var(--border-radius);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all var(--transition-fast);
+  text-align: center;
+}
+
+/* 随机选择按钮 — 主色调 */
+.btnRandom {
+  background: var(--text-primary);
+  color: white;
+}
+
+.btnRandom:hover {
+  filter: brightness(1.15);
+  transform: translateY(-1px);
+}
+
+/* 全部清除按钮 — 次要/危险操作 */
+.btnClear {
+  background: var(--bg-tertiary);
+  color: var(--text-light);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+.btnClear:hover {
+  background: rgba(233, 69, 96, 0.2);
+  border-color: var(--text-primary);
+}
+
+/* 内容滚动区域 */
+.content {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  padding-bottom: 24px;
+}
+
+/* 单个分类区块 */
+.categorySection {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* 分类标题栏 — 图标 + 文字 */
+.categoryHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+/* 分类图标 */
+.categoryIcon {
+  font-size: 18px;
+  color: var(--text-primary);
+  display: flex;
+  align-items: center;
+}
+
+/* 分类标题文字 */
+.categoryTitle {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text-light);
+  margin: 0;
+}
+
+/* 音效网格 — 响应式三列布局
+   类似于 Android 的 GridLayoutManager(spanCount=3)
+   或 Flutter 的 GridView.count(crossAxisCount: 3)
+*/
+.grid {
+  display: grid;
+  /* 最小列宽 90px，自动填充尽可能多的列 */
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+/* 小屏幕下改为两列，类似于 Android 的 resource-qualified layouts */
+@media (max-width: 320px) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
