@@ -5,10 +5,15 @@
 
    主题切换机制：
    - 通过 document.documentElement 的 data-theme 属性切换
-   - [data-theme="light"]    → 亮色主题
-   - [data-theme="dracula"]  → Dracula 暗色主题（紫粉调）
-   - [data-theme="alucard"]  → Alucard 暗色主题（深红调）
-   - 无 data-theme 时默认使用 Dracula（保持原有暗色体验）
+   - html[data-theme="light"]    → 亮色主题
+   - html[data-theme="dracula"]  → Dracula 暗色主题
+   - html[data-theme="alucard"]  → Alucard 暗色主题
+   - 无 data-theme 时 fallback 到 :root（Dracula）
+
+   为什么用 html[data-theme="xxx"] 而不是 [data-theme="xxx"]？
+   因为 :root 的 CSS specificity 是 (0,1,0)，而 [data-theme="xxx"]
+   也是 (0,1,0)。如果 :root 在后面定义，它会覆盖前者。
+   加上 html 标签后 specificity 变成 (0,2,0)，确保一定能覆盖 :root。
 
    Android / Flutter 类比：
    - 类似于 Android 的 DayNight Theme + 多套 colors.xml
@@ -16,62 +21,11 @@
      配合 Provider 动态切换
    ============================================ */
 
-/* ---------- Light 主题 ---------- */
-[data-theme="light"] {
-  --bg-primary: #f8f9fa;
-  --bg-secondary: #ffffff;
-  --bg-tertiary: #e9ecef;
-  --text-primary: #e63946;
-  --text-secondary: #6c757d;
-  --text-light: #212529;
-
-  --color-pomodoro: #e63946;
-  --color-short: #2a9d8f;
-  --color-long: #457b9d;
-  --color-overtime: #f4a261;
-}
-
-/* ---------- Dracula 主题（经典暗色） ----------
-   Dracula 是一套广受欢迎的开源配色方案
-   以紫色/粉色为强调色，背景 #282a36
-   参考：https://draculatheme.com
-   ----------------------------------------------- */
-[data-theme="dracula"] {
-  --bg-primary: #282a36;
-  --bg-secondary: #44475a;
-  --bg-tertiary: #6272a4;
-  --text-primary: #ff79c6;
-  --text-secondary: #6272a4;
-  --text-light: #f8f8f2;
-
-  --color-pomodoro: #ff5555;
-  --color-short: #8be9fd;
-  --color-long: #bd93f9;
-  --color-overtime: #ffb86c;
-}
-
-/* ---------- Alucard 主题（深红暗色） ----------
-   Alucard（阿鲁卡多）是《恶魔城》系列主角
-   这套主题以深黑为底、血红为强调色
-   营造哥特/吸血鬼风格的暗色氛围
-   ----------------------------------------------- */
-[data-theme="alucard"] {
-  --bg-primary: #0d0d0d;
-  --bg-secondary: #1a1a1a;
-  --bg-tertiary: #2d1f1f;
-  --text-primary: #c73e3e;
-  --text-secondary: #8b7355;
-  --text-light: #e8dcc8;
-
-  --color-pomodoro: #c73e3e;
-  --color-short: #6b8e6b;
-  --color-long: #5c7a99;
-  --color-overtime: #d4a853;
-}
-
 /* ---------- 默认 fallback（无 data-theme 时） ----------
    兼容旧数据：如果用户之前没有设置过主题
    浏览器默认使用 Dracula 暗色主题
+   注意：这个选择器必须放在 theme 选择器前面！
+   因为 specificity (0,1,0) 低于 html[data-theme="xxx"] 的 (0,2,0)
    ------------------------------------------------------- */
 :root {
   --bg-primary: #282a36;
@@ -90,6 +44,62 @@
   --transition-fast: 0.2s ease;
 }
 
+/* ---------- Light 主题 ----------
+   白底灰字，简洁明亮
+   类似于 Android 的 Theme.Material3.Light
+   -------------------------------- */
+html[data-theme="light"] {
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e9ecef;
+  --text-primary: #e63946;
+  --text-secondary: #6c757d;
+  --text-light: #212529;
+
+  --color-pomodoro: #e63946;
+  --color-short: #2a9d8f;
+  --color-long: #457b9d;
+  --color-overtime: #f4a261;
+}
+
+/* ---------- Dracula 主题（经典暗色） ----------
+   Dracula 是一套广受欢迎的开源配色方案
+   官方配色参考：https://github.com/dracula/dracula-theme
+   ----------------------------------------------- */
+html[data-theme="dracula"] {
+  --bg-primary: #282a36;
+  --bg-secondary: #44475a;
+  --bg-tertiary: #6272a4;
+  --text-primary: #ff79c6;
+  --text-secondary: #6272a4;
+  --text-light: #f8f8f2;
+
+  --color-pomodoro: #ff5555;
+  --color-short: #8be9fd;
+  --color-long: #bd93f9;
+  --color-overtime: #ffb86c;
+}
+
+/* ---------- Alucard 主题（深红暗色） ----------
+   Alucard（阿鲁卡多）是《恶魔城》系列主角
+   这套主题以深黑为底、血红为强调色
+   营造哥特/吸血鬼风格的暗色氛围
+   基于 Dracula 配色做深红变体
+   ----------------------------------------------- */
+html[data-theme="alucard"] {
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #2d1f1f;
+  --text-primary: #c73e3e;
+  --text-secondary: #8b7355;
+  --text-light: #e8dcc8;
+
+  --color-pomodoro: #c73e3e;
+  --color-short: #6b8e6b;
+  --color-long: #5c7a99;
+  --color-overtime: #d4a853;
+}
+
 /* 全局重置，类似于 CSS Reset 或 Normalize.css */
 * {
   margin: 0;
@@ -103,7 +113,7 @@ body {
   color: var(--text-light);
   min-height: 100vh;
   overflow-x: hidden;
-  /* 主题切换时背景色有过渡动画 */
+  /* 主题切换时背景色和文字颜色有过渡动画 */
   transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
