@@ -97,7 +97,7 @@ export function TaskList({ isOpen, onClose }: TaskListProps) {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent side="left" className="w-full sm:max-w-sm flex flex-col">
+      <SheetContent side="left" className="w-full sm:max-w-[80vw] flex flex-col">
         <SheetHeader>
           <SheetTitle>{t('taskList.title')}</SheetTitle>
         </SheetHeader>

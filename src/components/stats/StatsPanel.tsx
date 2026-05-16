@@ -201,7 +201,7 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
 
   return (
     <Sheet open={isOpen} onOpenChange={(open) => { if (!open) onClose(); }}>
-      <SheetContent side="right" className="w-full sm:max-w-sm overflow-y-auto">
+      <SheetContent side="right" className="w-full sm:max-w-[80vw] overflow-y-auto">
         <SheetHeader>
           <SheetTitle>{t('stats.title')}</SheetTitle>
         </SheetHeader>

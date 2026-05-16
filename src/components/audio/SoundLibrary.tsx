@@ -134,7 +134,7 @@ export function SoundLibrary({ isOpen, onClose }: SoundLibraryProps) {
 
   return (
     <Sheet open={isOpen} onOpenChange={onClose}>
-      <SheetContent side="right" className="w-full sm:max-w-sm">
+      <SheetContent side="right" className="w-full sm:max-w-[80vw]">
         <SheetHeader className="mb-4">
           <SheetTitle>{t('soundLibrary.title')}</SheetTitle>
           <p className="text-sm text-muted-foreground">
