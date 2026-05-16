@@ -1,7 +1,14 @@
+/* 根容器 — 全屏纵向 Flex 布局 */
 .app {
   min-height: 100vh;
   display: flex;
   flex-direction: column;
+  /*
+    安全垫：防止底部固定 AudioBar 遮挡内容
+    类似于 Android CoordinatorLayout 中设置 paddingBottom 避开工悬浮按钮 BottomSheet
+    或 Flutter Scaffold 中给 body 加 padding 以避开 persistentFooterButtons
+  */
+  padding-bottom: 100px;
 }
 
 /* main 区域居中显示番茄钟 */
@@ -12,4 +19,11 @@
   align-items: center;
   justify-content: center;
   padding: 40px 20px;
+  /*
+    预留底部空间给固定定位的 AudioBar（高度约 80~100px）
+    这样 TimerRing 等核心内容不会被底部音频栏盖住
+    类似于 Android 中在 ScrollView 或内容布局上设置 clipToPadding="false" + paddingBottom
+    或 Flutter 中 SingleChildScrollView 的 padding: EdgeInsets.only(bottom: 100)
+  */
+  padding-bottom: 100px;
 }
