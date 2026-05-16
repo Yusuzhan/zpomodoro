@@ -1,0 +1,52 @@
+/* ============================================
+   全局 CSS 变量和基础样式
+   类似于 Android 的 themes.xml 或 Flutter 的 ThemeData
+   这里定义了全应用统一的颜色、圆角、过渡动画等
+   ============================================ */
+
+:root {
+  /* 深色主题配色 */
+  --bg-primary: #1a1a2e;
+  --bg-secondary: #16213e;
+  --bg-tertiary: #0f3460;
+  --text-primary: #e94560;
+  --text-secondary: #a0a0a0;
+  --text-light: #f0f0f0;
+
+  /* 三种番茄钟模式对应的颜色 */
+  --color-pomodoro: #FF6B6B;
+  --color-short: #4ECDC4;
+  --color-long: #45B7D1;
+  /* 超时状态的琥珀黄 */
+  --color-overtime: #FFB347;
+
+  --border-radius: 12px;
+  --transition-fast: 0.2s ease;
+}
+
+/* 全局重置，类似于 CSS Reset 或 Normalize.css */
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background-color: var(--bg-primary);
+  color: var(--text-light);
+  min-height: 100vh;
+  overflow-x: hidden;
+}
+
+button {
+  cursor: pointer;
+  border: none;
+  background: none;
+  color: inherit;
+  font-family: inherit;
+}
+
+input {
+  font-family: inherit;
+}
