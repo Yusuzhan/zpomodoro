@@ -5,6 +5,7 @@
 // ============================================
 
 import { useTaskStore } from '@/stores/useTaskStore';
+import { NotificationToggle } from '@/components/settings/NotificationToggle';
 import { ThemeSelector } from '@/components/settings/ThemeSelector';
 import { LanguageSelector } from '@/components/settings/LanguageSelector';
 import { useI18n } from '@/i18n/useI18n';
@@ -55,6 +56,7 @@ export function Header({ onOpenSounds, onOpenTasks, onOpenStats }: HeaderProps) 
         或 Flutter AppBar 的 actions 列表中的 IconButton
       */}
       <div className="flex items-center gap-1 justify-end">
+        <NotificationToggle />
         <LanguageSelector />
         <ThemeSelector />
       </div>
