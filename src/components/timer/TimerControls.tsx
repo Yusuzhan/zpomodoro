@@ -8,8 +8,10 @@ import { Play, Pause, RotateCcw, SkipForward } from 'lucide-react';
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
 import { Button } from '@/components/ui/button';
+import { useI18n } from '@/i18n/useI18n';
 
 export function TimerControls() {
+  const { t } = useI18n();
   const { isRunning, mode, timeLeft, isOvertime, setIsRunning, resetTimer } = useTimerStore();
   const durations = useSettingsStore((s) => s.durations);
 
@@ -39,12 +41,12 @@ export function TimerControls() {
         {isRunning ? (
           <>
             <Pause className="h-5 w-5" />
-            <span>暂停</span>
+            <span>{t('timer.pause')}</span>
           </>
         ) : (
           <>
             <Play className="h-5 w-5" />
-            <span>开始</span>
+            <span>{t('timer.start')}</span>
           </>
         )}
       </Button>
@@ -56,7 +58,7 @@ export function TimerControls() {
         className="gap-2 rounded-full px-6 transition-all active:scale-95"
       >
         <RotateCcw className="h-5 w-5" />
-        <span>重置</span>
+        <span>{t('timer.reset')}</span>
       </Button>
 
       <Button
@@ -64,7 +66,7 @@ export function TimerControls() {
         size="icon"
         onClick={skipTimer}
         className="rounded-full transition-all active:scale-95"
-        title="跳过当前阶段"
+        title={t('timer.skip')}
       >
         <SkipForward className="h-5 w-5" />
       </Button>
