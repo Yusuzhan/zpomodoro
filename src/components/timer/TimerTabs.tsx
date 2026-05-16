@@ -6,20 +6,22 @@
 
 import { useTimerStore } from '@/stores/useTimerStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { useI18n } from '@/i18n/useI18n';
 import type { TimerMode } from '@/types';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
-
-const MODE_CONFIG = [
-  { value: 'pomodoro' as const, label: '番茄' },
-  { value: 'short' as const, label: '短休' },
-  { value: 'long' as const, label: '长休' },
-] as const;
 
 export function TimerTabs() {
   const mode = useTimerStore((s) => s.mode);
   const setMode = useTimerStore((s) => s.setMode);
   const resetTimer = useTimerStore((s) => s.resetTimer);
   const durations = useSettingsStore((s) => s.durations);
+  const { t } = useI18n();
+
+  const modeConfig = [
+    { value: 'pomodoro' as const, label: t('timer.pomodoro') },
+    { value: 'short' as const, label: t('timer.short') },
+    { value: 'long' as const, label: t('timer.long') },
+  ];
 
   const handleValueChange = (value: string) => {
     const newMode = value as TimerMode;
@@ -30,7 +32,7 @@ export function TimerTabs() {
   return (
     <Tabs value={mode} onValueChange={handleValueChange} className="w-full max-w-xs mt-4">
       <TabsList className="grid w-full grid-cols-3">
-        {MODE_CONFIG.map((config) => (
+        {modeConfig.map((config) => (
           <TabsTrigger key={config.value} value={config.value}>
             {config.label}
           </TabsTrigger>
