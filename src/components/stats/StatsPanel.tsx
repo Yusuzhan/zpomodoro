@@ -184,7 +184,7 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
       { name: t('stats.shortMode'), value: short, color: '#4ECDC4' },
       { name: t('stats.longMode'), value: long, color: '#45B7D1' },
     ].filter((d) => d.value > 0);
-  }, [paddedStats]);
+  }, [paddedStats, t]);
 
   /** 音效使用 TOP5 数据 */
   const topSounds = useMemo(() => {
