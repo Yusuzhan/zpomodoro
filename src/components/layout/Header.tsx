@@ -5,6 +5,7 @@
 // ============================================
 
 import { useTaskStore } from '@/stores/useTaskStore';
+import { ThemeSelector } from '@/components/settings/ThemeSelector';
 import styles from './Header.module.css';
 
 interface HeaderProps {
@@ -35,6 +36,14 @@ export function Header({ onOpenSounds, onOpenSongs, onOpenTasks, onOpenStats }: 
         </button>
         <button onClick={onOpenStats}>📊 统计</button>
       </nav>
+      {/**
+        主题选择器 — 放在导航栏右侧
+        类似于 Android Toolbar 最右侧的 overflow menu 或设置图标
+        或 Flutter AppBar 的 actions 列表中的 IconButton
+      */}
+      <div className={styles.themeSelector}>
+        <ThemeSelector />
+      </div>
     </header>
   );
 }

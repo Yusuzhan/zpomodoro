@@ -11,6 +11,17 @@ import { create } from 'zustand';
 import { persist } from 'zustand/middleware';
 import type { TimerMode } from '@/types';
 
+/** 可选的主题类型
+ *  - light:    亮色主题
+ *  - system:   跟随操作系统设置（暗色用 Dracula，亮色用 Light）
+ *  - dracula:  Dracula 经典暗色主题
+ *  - alucard:  Alucard 深红暗色主题
+ *
+ * 类似于 Android 的 AppCompatDelegate.setDefaultNightMode()
+ * 或 Flutter 的 ThemeMode.light / ThemeMode.dark / ThemeMode.system
+ */
+export type Theme = 'light' | 'system' | 'dracula' | 'alucard';
+
 interface SettingsState {
   /** 三种模式的时长配置（秒） */
   durations: Record<TimerMode, number>;
@@ -18,11 +29,14 @@ interface SettingsState {
   alarmVolume: number;
   /** 全局音频音量 0~1 */
   globalVolume: number;
+  /** 当前主题设置 */
+  theme: Theme;
 
   // Action 方法
   setDuration: (mode: TimerMode, seconds: number) => void;
   setAlarmVolume: (volume: number) => void;
   setGlobalVolume: (volume: number) => void;
+  setTheme: (theme: Theme) => void;
 }
 
 export const useSettingsStore = create<SettingsState>()(
@@ -36,6 +50,8 @@ export const useSettingsStore = create<SettingsState>()(
       },
       alarmVolume: 0.5,
       globalVolume: 0.8,
+      // 默认使用 Dracula 暗色主题（保持原有暗色体验）
+      theme: 'dracula',
 
       /**
        * 设置某个模式的时长
@@ -47,6 +63,11 @@ export const useSettingsStore = create<SettingsState>()(
         })),
       setAlarmVolume: (volume) => set({ alarmVolume: volume }),
       setGlobalVolume: (volume) => set({ globalVolume: volume }),
+      /**
+       * 设置主题
+       * 类似于 Android 的 setTheme() 或 Flutter 的 Theme.of(context).copyWith()
+       */
+      setTheme: (theme) => set({ theme }),
     }),
     // localStorage 的 key 名称
     { name: 'pomodoro-settings' }

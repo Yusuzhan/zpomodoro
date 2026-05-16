@@ -15,8 +15,23 @@ import { TaskList } from '@/components/tasks/TaskList';
 import { StatsPanel } from '@/components/stats/StatsPanel';
 import { AudioBar } from '@/components/audio/AudioBar';
 import { useTimerStore } from '@/stores/useTimerStore';
+import { useSettingsStore, type Theme } from '@/stores/useSettingsStore';
 import { useInterval } from '@/hooks/useInterval';
 import styles from './App.module.css';
+
+/** 根据 theme 设置和系统偏好，计算出实际应用的 data-theme 值
+ *  当 theme='system' 时，读取 matchMedia('prefers-color-scheme: dark') 判断
+ *  类似于 Android 的 AppCompatDelegate.getDefaultNightMode() 解析
+ *  或 Flutter 的 ThemeMode.system 在 build 时的解析逻辑
+ */
+function resolveTheme(theme: Theme): string {
+  if (theme === 'system') {
+    const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+    // 系统暗色时用 Dracula，亮色时用 Light
+    return prefersDark ? 'dracula' : 'light';
+  }
+  return theme;
+}
 
 export default function App() {
   // ==========================================
@@ -40,6 +55,45 @@ export default function App() {
     setIsOvertime,
     setOvertimeSeconds,
   } = useTimerStore();
+
+  // 主题设置 — 从 Settings Store 订阅
+  const theme = useSettingsStore((s) => s.theme);
+
+  /**
+   * Effect：主题切换逻辑
+   * 当 theme 变化时，设置 document.documentElement 的 data-theme 属性
+   * CSS 变量会根据 data-theme 的值自动切换
+   *
+   * 类似于 Android 中在 Activity.onCreate() 里调用 setTheme(R.style.xxx)
+   * 或 Flutter 中在 MaterialApp 的 theme 属性上动态切换 ThemeData
+   *
+   * 对于 system 模式，需要额外监听 matchMedia 的变化：
+   * 当 OS 暗色/亮色偏好改变时，自动重新解析并应用主题
+   * 类似于 Android 中注册 UiModeManager 的回调监听系统主题变化
+   */
+  useEffect(() => {
+    // 设置当前实际生效的主题
+    document.documentElement.setAttribute('data-theme', resolveTheme(theme));
+
+    // 如果 theme='system'，监听系统主题变化
+    let mediaQuery: MediaQueryList | null = null;
+    let handler: ((e: MediaQueryListEvent) => void) | null = null;
+
+    if (theme === 'system') {
+      mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
+      handler = () => {
+        document.documentElement.setAttribute('data-theme', resolveTheme('system'));
+      };
+      mediaQuery.addEventListener('change', handler);
+    }
+
+    // 清理函数：移除监听器，防止内存泄漏
+    return () => {
+      if (mediaQuery && handler) {
+        mediaQuery.removeEventListener('change', handler);
+      }
+    };
+  }, [theme]);
 
   /**
    * 每秒执行一次的 tick 逻辑

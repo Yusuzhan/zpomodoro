@@ -5,17 +5,21 @@
   padding: 16px 24px;
   background: var(--bg-secondary);
   border-bottom: 1px solid rgba(255,255,255,0.05);
+  gap: 16px;
 }
 
 .logo {
   font-size: 20px;
   font-weight: bold;
   color: var(--text-primary);
+  flex-shrink: 0;
 }
 
 .nav {
   display: flex;
-  gap: 16px;
+  gap: 12px;
+  flex: 1;
+  justify-content: center;
 }
 
 .nav button {
@@ -29,4 +33,12 @@
 
 .nav button:hover {
   background: var(--text-primary);
+}
+
+/* 主题选择器容器 — 固定在右侧
+   类似于 Android Toolbar 的 action area
+   或 Flutter AppBar 的 actions 插槽
+*/
+.themeSelector {
+  flex-shrink: 0;
 }

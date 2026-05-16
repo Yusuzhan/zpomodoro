@@ -2,23 +2,89 @@
    全局 CSS 变量和基础样式
    类似于 Android 的 themes.xml 或 Flutter 的 ThemeData
    这里定义了全应用统一的颜色、圆角、过渡动画等
+
+   主题切换机制：
+   - 通过 document.documentElement 的 data-theme 属性切换
+   - [data-theme="light"]    → 亮色主题
+   - [data-theme="dracula"]  → Dracula 暗色主题（紫粉调）
+   - [data-theme="alucard"]  → Alucard 暗色主题（深红调）
+   - 无 data-theme 时默认使用 Dracula（保持原有暗色体验）
+
+   Android / Flutter 类比：
+   - 类似于 Android 的 DayNight Theme + 多套 colors.xml
+   - 类似于 Flutter 的 ThemeData.dark() / ThemeData.light()
+     配合 Provider 动态切换
    ============================================ */
 
-:root {
-  /* 深色主题配色 */
-  --bg-primary: #1a1a2e;
-  --bg-secondary: #16213e;
-  --bg-tertiary: #0f3460;
-  --text-primary: #e94560;
-  --text-secondary: #a0a0a0;
-  --text-light: #f0f0f0;
+/* ---------- Light 主题 ---------- */
+[data-theme="light"] {
+  --bg-primary: #f8f9fa;
+  --bg-secondary: #ffffff;
+  --bg-tertiary: #e9ecef;
+  --text-primary: #e63946;
+  --text-secondary: #6c757d;
+  --text-light: #212529;
 
-  /* 三种番茄钟模式对应的颜色 */
-  --color-pomodoro: #FF6B6B;
-  --color-short: #4ECDC4;
-  --color-long: #45B7D1;
-  /* 超时状态的琥珀黄 */
-  --color-overtime: #FFB347;
+  --color-pomodoro: #e63946;
+  --color-short: #2a9d8f;
+  --color-long: #457b9d;
+  --color-overtime: #f4a261;
+}
+
+/* ---------- Dracula 主题（经典暗色） ----------
+   Dracula 是一套广受欢迎的开源配色方案
+   以紫色/粉色为强调色，背景 #282a36
+   参考：https://draculatheme.com
+   ----------------------------------------------- */
+[data-theme="dracula"] {
+  --bg-primary: #282a36;
+  --bg-secondary: #44475a;
+  --bg-tertiary: #6272a4;
+  --text-primary: #ff79c6;
+  --text-secondary: #6272a4;
+  --text-light: #f8f8f2;
+
+  --color-pomodoro: #ff5555;
+  --color-short: #8be9fd;
+  --color-long: #bd93f9;
+  --color-overtime: #ffb86c;
+}
+
+/* ---------- Alucard 主题（深红暗色） ----------
+   Alucard（阿鲁卡多）是《恶魔城》系列主角
+   这套主题以深黑为底、血红为强调色
+   营造哥特/吸血鬼风格的暗色氛围
+   ----------------------------------------------- */
+[data-theme="alucard"] {
+  --bg-primary: #0d0d0d;
+  --bg-secondary: #1a1a1a;
+  --bg-tertiary: #2d1f1f;
+  --text-primary: #c73e3e;
+  --text-secondary: #8b7355;
+  --text-light: #e8dcc8;
+
+  --color-pomodoro: #c73e3e;
+  --color-short: #6b8e6b;
+  --color-long: #5c7a99;
+  --color-overtime: #d4a853;
+}
+
+/* ---------- 默认 fallback（无 data-theme 时） ----------
+   兼容旧数据：如果用户之前没有设置过主题
+   浏览器默认使用 Dracula 暗色主题
+   ------------------------------------------------------- */
+:root {
+  --bg-primary: #282a36;
+  --bg-secondary: #44475a;
+  --bg-tertiary: #6272a4;
+  --text-primary: #ff79c6;
+  --text-secondary: #6272a4;
+  --text-light: #f8f8f2;
+
+  --color-pomodoro: #ff5555;
+  --color-short: #8be9fd;
+  --color-long: #bd93f9;
+  --color-overtime: #ffb86c;
 
   --border-radius: 12px;
   --transition-fast: 0.2s ease;
@@ -37,6 +103,8 @@ body {
   color: var(--text-light);
   min-height: 100vh;
   overflow-x: hidden;
+  /* 主题切换时背景色有过渡动画 */
+  transition: background-color var(--transition-fast), color var(--transition-fast);
 }
 
 button {
