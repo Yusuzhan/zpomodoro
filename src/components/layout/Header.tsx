@@ -30,9 +30,9 @@ export function Header({ onOpenSounds, onOpenTasks, onOpenStats }: HeaderProps) 
   const completedCount = tasks.filter((t) => t.isCompleted).length;
 
   return (
-    <header className="flex justify-between items-center px-6 py-4 gap-4 bg-card border-b">
-      <div className="text-xl font-bold text-foreground flex-shrink-0">Pomodoro</div>
-      <nav className="flex gap-3 flex-1 justify-center">
+    <header className="grid grid-cols-[1fr_auto_1fr] items-center px-6 py-4 bg-card border-b">
+      <div className="text-xl font-bold text-foreground">Pomodoro</div>
+      <nav className="flex gap-3 justify-self-center">
         <Button variant="ghost" size="sm" onClick={onOpenSounds}>
           <Headphones className="h-4 w-4 mr-1.5" />
           {t('header.sounds')}
@@ -54,7 +54,7 @@ export function Header({ onOpenSounds, onOpenTasks, onOpenStats }: HeaderProps) 
         类似于 Android Toolbar 最右侧的 overflow menu 或设置图标
         或 Flutter AppBar 的 actions 列表中的 IconButton
       */}
-      <div className="flex-shrink-0 flex items-center gap-1">
+      <div className="flex items-center gap-1 justify-end">
         <LanguageSelector />
         <ThemeSelector />
       </div>
