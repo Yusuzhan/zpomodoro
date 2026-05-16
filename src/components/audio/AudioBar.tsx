@@ -20,6 +20,7 @@ import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Progress } from '@/components/ui/progress';
 import { Volume2, VolumeX } from 'lucide-react';
+import { useI18n } from '@/i18n/useI18n';
 
 export function AudioBar() {
   const {
@@ -30,6 +31,8 @@ export function AudioBar() {
     togglePlay,
     setCurrentSong,
   } = useAudioStore();
+
+  const { t } = useI18n();
 
   const globalVolume = useSettingsStore((s) => s.globalVolume);
   const setGlobalVolume = useSettingsStore((s) => s.setGlobalVolume);
@@ -147,7 +150,7 @@ export function AudioBar() {
           ) : (
             <VolumeX className="h-4 w-4 text-muted-foreground" />
           )}
-          <span className="min-w-[48px] text-muted-foreground">主音量</span>
+          <span className="min-w-[48px] text-muted-foreground">{t('audio.masterVolume')}</span>
           <Slider
             value={[globalVolume]}
             max={1}
@@ -160,7 +163,7 @@ export function AudioBar() {
           </span>
           <div className="ml-auto flex items-center gap-2">
             <span className="text-xs text-muted-foreground">
-              {isPlaying ? '播放中' : '已暂停'}
+              {isPlaying ? t('audio.playing') : t('audio.paused')}
             </span>
             <Switch
               checked={isPlaying}
@@ -171,9 +174,9 @@ export function AudioBar() {
 
         {/* 当前播放的音效列表 */}
         <div className="flex items-center gap-3 text-sm">
-          <span className="min-w-[48px] text-muted-foreground">音效:</span>
+          <span className="min-w-[48px] text-muted-foreground">{t('audio.sounds')}:</span>
           {selectedSounds.length === 0 && (
-            <span className="text-xs italic text-muted-foreground">无</span>
+            <span className="text-xs italic text-muted-foreground">{t('audio.none')}</span>
           )}
           {selectedSounds.map(([id, config]) => (
             <span key={id} className="rounded bg-secondary px-2 py-0.5 text-xs">
@@ -185,7 +188,7 @@ export function AudioBar() {
         {/* 当前播放的歌曲 */}
         {currentSong && (
           <div className="flex items-center gap-3 text-sm">
-            <span className="min-w-[48px] text-muted-foreground">歌曲:</span>
+            <span className="min-w-[48px] text-muted-foreground">{t('audio.song')}:</span>
             <span className="max-w-[200px] truncate text-sm">{currentSong}</span>
             <Progress value={songProgress * 100} className="h-1.5 flex-1" />
           </div>
