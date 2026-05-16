@@ -1,6 +1,6 @@
 // ============================================
 // 音频播放状态管理
-// 管理 84 种音效的选择状态和音量、歌曲播放状态
+// 管理环境音效的选择状态和音量
 // 这个 Store 使用 persist 持久化到 localStorage
 // 这样用户刷新页面后，之前选中的音效和音量偏好会保留
 // ============================================
@@ -19,18 +19,12 @@ interface AudioState {
   sounds: Record<string, SoundState>;
   /** 全局播放开关（暂停/播放所有音频） */
   isPlaying: boolean;
-  /** 当前播放的歌曲文件名 */
-  currentSong: string | null;
-  /** 歌曲音量 */
-  songVolume: number;
 
   // Actions
   selectSound: (id: string) => void;
   unselectSound: (id: string) => void;
   setSoundVolume: (id: string, volume: number) => void;
   togglePlay: () => void;
-  setCurrentSong: (song: string | null) => void;
-  setSongVolume: (volume: number) => void;
   /** 取消所有音效选择 */
   unselectAll: () => void;
 }
@@ -40,8 +34,6 @@ export const useAudioStore = create<AudioState>()(
     (set) => ({
       sounds: {},
       isPlaying: false,
-      currentSong: null,
-      songVolume: 0.6,
 
       /**
        * 选中某个音效
@@ -72,8 +64,6 @@ export const useAudioStore = create<AudioState>()(
         })),
 
       togglePlay: () => set((state) => ({ isPlaying: !state.isPlaying })),
-      setCurrentSong: (currentSong) => set({ currentSong }),
-      setSongVolume: (songVolume) => set({ songVolume }),
 
       unselectAll: () =>
         set((state) => {
