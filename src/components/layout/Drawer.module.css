@@ -1,0 +1,49 @@
+/* 遮罩层 — 固定铺满全屏 */
+.overlay {
+  position: fixed;
+  inset: 0; /* top/right/bottom/left: 0 的简写 */
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 100;
+}
+
+/* 抽屉容器 */
+.drawer {
+  position: fixed;
+  top: 0;
+  width: 360px;
+  max-width: 85vw;
+  height: 100vh;
+  background: var(--bg-secondary);
+  z-index: 101;
+  transition: transform 0.3s ease; /* 滑入动画 */
+  overflow-y: auto; /* 内容超出时可滚动 */
+  padding: 20px;
+}
+
+/* 左侧抽屉：初始在屏幕外左侧 */
+.left {
+  left: 0;
+  transform: translateX(-100%);
+}
+
+/* 右侧抽屉：初始在屏幕外右侧 */
+.right {
+  right: 0;
+  transform: translateX(100%);
+}
+
+/* 打开状态：移回屏幕内 */
+.open {
+  transform: translateX(0);
+}
+
+.closeBtn {
+  position: absolute;
+  top: 16px;
+  right: 16px;
+  font-size: 20px;
+  color: var(--text-light);
+  background: none;
+  border: none;
+  cursor: pointer;
+}
