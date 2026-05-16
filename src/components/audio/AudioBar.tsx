@@ -14,6 +14,7 @@ import { useEffect, useRef, useMemo, useState } from 'react';
 import { Howl } from 'howler';
 import { useAudioStore } from '@/stores/useAudioStore';
 import { useSettingsStore } from '@/stores/useSettingsStore';
+import { getSoundSrc } from '@/data/sounds';
 import styles from './AudioBar.module.css';
 
 export function AudioBar() {
@@ -63,9 +64,17 @@ export function AudioBar() {
     selectedSounds.forEach(([id, config]) => {
       let howl = soundInstances.current[id];
       if (!howl) {
+        // 通过注册表查找音效的真实文件路径
+        // 不能硬编码 /sounds/${id}.mp3，因为文件分布在子目录中且部分为 .wav
+        const src = getSoundSrc(id);
+        if (!src) {
+          // 如果找不到对应路径（注册表漏配），跳过该音效
+          console.warn(`[AudioBar] 找不到音效路径: ${id}`);
+          return;
+        }
         // 第一次播放这个音效，创建 Howl 实例
         howl = new Howl({
-          src: [`/sounds/${id}.mp3`],
+          src: [src],
           loop: true, // 环境音循环播放
           volume: 0,  // 初始音量为 0，下面会设置实际音量
         });
