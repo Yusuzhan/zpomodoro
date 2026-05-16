@@ -10,20 +10,18 @@ import { LanguageSelector } from '@/components/settings/LanguageSelector';
 import { useI18n } from '@/i18n/useI18n';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
-import { Headphones, Music, ClipboardList, BarChart3 } from 'lucide-react';
+import { Headphones, ClipboardList, BarChart3 } from 'lucide-react';
 
 interface HeaderProps {
   /** 打开音效库的回调 */
   onOpenSounds: () => void;
-  /** 打开歌曲库的回调 */
-  onOpenSongs: () => void;
   /** 打开任务面板的回调 */
   onOpenTasks: () => void;
   /** 打开统计面板的回调 */
   onOpenStats: () => void;
 }
 
-export function Header({ onOpenSounds, onOpenSongs, onOpenTasks, onOpenStats }: HeaderProps) {
+export function Header({ onOpenSounds, onOpenTasks, onOpenStats }: HeaderProps) {
   const { t } = useI18n();
 
   // 从 Task Store 订阅任务列表
@@ -38,10 +36,6 @@ export function Header({ onOpenSounds, onOpenSongs, onOpenTasks, onOpenStats }: 
         <Button variant="ghost" size="sm" onClick={onOpenSounds}>
           <Headphones className="h-4 w-4 mr-1.5" />
           {t('header.sounds')}
-        </Button>
-        <Button variant="ghost" size="sm" onClick={onOpenSongs}>
-          <Music className="h-4 w-4 mr-1.5" />
-          {t('header.songs')}
         </Button>
         <Button variant="ghost" size="sm" onClick={onOpenTasks}>
           <ClipboardList className="h-4 w-4 mr-1.5" />
