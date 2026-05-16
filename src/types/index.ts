@@ -77,8 +77,6 @@ export interface PomodoroSession {
   taskId?: string;
   /** 这次会话播放的音效列表 */
   soundIds: string[];
-  /** 播放的歌曲名 */
-  songName?: string;
 }
 
 /**
@@ -95,6 +93,4 @@ export interface DailyStats {
   tasksCompleted: number;
   tasksTotal: number;
   soundUsage: Record<string, number>;
-  songListenTime: number;
-  mostPlayedSong?: string;
 }

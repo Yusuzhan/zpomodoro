@@ -136,7 +136,6 @@ export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
           tasksCompleted: 0,
           tasksTotal: 0,
           soundUsage: {},
-          songListenTime: 0,
         }
       );
     });

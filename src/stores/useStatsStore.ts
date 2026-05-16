@@ -38,7 +38,6 @@ function createEmptyDailyStats(date: string): DailyStats {
     tasksCompleted: 0,
     tasksTotal: 0,
     soundUsage: {},
-    songListenTime: 0,
   };
 }
 
