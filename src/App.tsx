@@ -27,8 +27,8 @@ import styles from './App.module.css';
 function resolveTheme(theme: Theme): string {
   if (theme === 'system') {
     const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
-    // 系统暗色时用 Dracula，亮色时用 Light
-    return prefersDark ? 'dracula' : 'light';
+    // 系统暗色时用 Dracula，亮色时用 Alucard
+    return prefersDark ? 'dracula' : 'alucard';
   }
   return theme;
 }

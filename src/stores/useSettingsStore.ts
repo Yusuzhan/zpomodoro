@@ -12,15 +12,14 @@ import { persist } from 'zustand/middleware';
 import type { TimerMode } from '@/types';
 
 /** 可选的主题类型
- *  - light:    亮色主题
- *  - system:   跟随操作系统设置（暗色用 Dracula，亮色用 Light）
- *  - dracula:  Dracula 经典暗色主题
- *  - alucard:  Alucard 深红暗色主题
+ *  - dracula:  Dracula 官方暗色主题
+ *  - alucard:  Alucard 亮色主题（Dracula 的浅色变体）
+ *  - system:   跟随操作系统设置（暗色用 Dracula，亮色用 Alucard）
  *
  * 类似于 Android 的 AppCompatDelegate.setDefaultNightMode()
  * 或 Flutter 的 ThemeMode.light / ThemeMode.dark / ThemeMode.system
  */
-export type Theme = 'light' | 'system' | 'dracula' | 'alucard';
+export type Theme = 'system' | 'dracula' | 'alucard';
 
 interface SettingsState {
   /** 三种模式的时长配置（秒） */

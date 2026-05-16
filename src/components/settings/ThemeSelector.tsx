@@ -1,7 +1,7 @@
 // ============================================
 // ThemeSelector 组件 — 主题切换器
 // 类似于 Android 的 Theme Switcher 或 Flutter 的 ThemeMode 选择器
-// 提供 Light / System / Dracula / Alucard 四种主题选项
+// 提供 System / Dracula（深色） / Alucard（亮色）三种主题选项
 //
 // 为什么放在 settings 目录？
 // 主题切换属于应用级设置，类似于 Android 的 Settings Fragment
@@ -16,10 +16,9 @@ import styles from './ThemeSelector.module.css';
  * 类似于 Android 中 Spinner 的 adapter 数据
  */
 const themeOptions: { id: Theme; label: string; emoji: string }[] = [
-  { id: 'light', label: '亮色', emoji: '☀️' },
   { id: 'system', label: '跟随系统', emoji: '🖥️' },
   { id: 'dracula', label: 'Dracula', emoji: '🧛' },
-  { id: 'alucard', label: 'Alucard', emoji: '🩸' },
+  { id: 'alucard', label: 'Alucard', emoji: '🕊️' },
 ];
 
 /**
