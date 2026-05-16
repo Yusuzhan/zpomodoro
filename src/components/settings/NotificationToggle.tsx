@@ -51,7 +51,7 @@ export function NotificationToggle() {
           {notificationsEnabled ? (
             <>
               <BellOff className="mr-2 h-4 w-4" />
-              {t('notification.enable')} (ON)
+              {t('notification.enable')}
             </>
           ) : (
             <>
