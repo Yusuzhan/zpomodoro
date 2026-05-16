@@ -10,7 +10,6 @@ import { TimerRing } from '@/components/timer/TimerRing';
 import { TimerControls } from '@/components/timer/TimerControls';
 import { TimerTabs } from '@/components/timer/TimerTabs';
 import { SoundLibrary } from '@/components/audio/SoundLibrary';
-import { SongLibrary } from '@/components/audio/SongLibrary';
 import { TaskList } from '@/components/tasks/TaskList';
 import { StatsPanel } from '@/components/stats/StatsPanel';
 import { AudioBar } from '@/components/audio/AudioBar';
@@ -40,7 +39,6 @@ export default function App() {
   // 遵循 " Lift State Up " 原则：状态提升到最近的公共祖先组件（这里就是 App）
   // ==========================================
   const [soundsOpen, setSoundsOpen] = useState(false);
-  const [songsOpen, setSongsOpen] = useState(false);
   const [tasksOpen, setTasksOpen] = useState(false);
   const [statsOpen, setStatsOpen] = useState(false);
 
@@ -142,7 +140,6 @@ export default function App() {
       */}
       <Header
         onOpenSounds={() => setSoundsOpen(true)}
-        onOpenSongs={() => setSongsOpen(true)}
         onOpenTasks={() => setTasksOpen(true)}
         onOpenStats={() => setStatsOpen(true)}
       />
@@ -172,9 +169,6 @@ export default function App() {
 
       {/* 音效库抽屉 — 从右侧滑出 */}
       <SoundLibrary isOpen={soundsOpen} onClose={() => setSoundsOpen(false)} />
-
-      {/* 歌曲库抽屉 — 从右侧滑出 */}
-      <SongLibrary isOpen={songsOpen} onClose={() => setSongsOpen(false)} />
 
       {/* 任务列表抽屉 — 从左侧滑出 */}
       <TaskList isOpen={tasksOpen} onClose={() => setTasksOpen(false)} />
