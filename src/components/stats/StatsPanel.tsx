@@ -1,0 +1,353 @@
+// ============================================
+// 统计面板组件（StatsPanel）
+// 类似于 Android 中从右侧滑出的 NavigationDrawer Fragment
+// 或 Flutter 中的 StatsPage + Drawer 组合
+// 负责展示番茄钟的专注时长、模式分布、音效使用等数据可视化
+// ============================================
+
+import { useEffect, useMemo, useState } from 'react';
+import {
+  ResponsiveContainer,
+  LineChart,
+  Line,
+  XAxis,
+  YAxis,
+  CartesianGrid,
+  Tooltip,
+  PieChart,
+  Pie,
+  Cell,
+  Legend,
+} from 'recharts';
+import { Drawer } from '@/components/layout/Drawer';
+import { useStatsStore } from '@/stores/useStatsStore';
+import type { DailyStats } from '@/types';
+import styles from './StatsPanel.module.css';
+
+/** 视图范围类型 —— 类似于 Android 中 TabLayout 的 tab 模式枚举 */
+type ViewRange = 'today' | 'week' | 'month';
+
+interface StatsPanelProps {
+  /** 是否打开 —— 类似于 Flutter 中 Drawer 的 isOpen 参数 */
+  isOpen: boolean;
+  /** 关闭回调 —— 类似于 Android 的 onDismissListener */
+  onClose: () => void;
+}
+
+/** 格式化秒数为 "HH小时MM分钟" */
+function formatDuration(seconds: number): string {
+  const hours = Math.floor(seconds / 3600);
+  const minutes = Math.floor((seconds % 3600) / 60);
+  if (hours > 0) {
+    return `${hours}小时${minutes}分钟`;
+  }
+  return `${minutes}分钟`;
+}
+
+/** 获取今天的日期字符串，格式：YYYY-MM-DD */
+function getTodayKey(): string {
+  return new Date().toISOString().split('T')[0];
+}
+
+/** 获取 N 天前的日期字符串 */
+function getDateBefore(days: number): string {
+  const d = new Date();
+  d.setDate(d.getDate() - days);
+  return d.toISOString().split('T')[0];
+}
+
+/** 获取日期范围内的所有日期（含起止），返回 YYYY-MM-DD 数组 */
+function getDateRange(startDate: string, endDate: string): string[] {
+  const dates: string[] = [];
+  const start = new Date(startDate);
+  const end = new Date(endDate);
+  const cur = new Date(start);
+  while (cur <= end) {
+    dates.push(cur.toISOString().split('T')[0]);
+    cur.setDate(cur.getDate() + 1);
+  }
+  return dates;
+}
+
+/** 将日期格式化为 MM-DD，用于图表横轴 */
+function formatDateLabel(dateStr: string): string {
+  const parts = dateStr.split('-');
+  return `${parts[1]}-${parts[2]}`;
+}
+
+export function StatsPanel({ isOpen, onClose }: StatsPanelProps) {
+  /** 当前选中的视图 —— 类似于 Compose 中的 mutableStateOf(ViewRange.TODAY) */
+  const [view, setView] = useState<ViewRange>('today');
+  const { dailyStatsRange, loadDailyStatsRange } = useStatsStore();
+
+  /**
+   * 组件挂载或视图切换时加载数据
+   * 类似于 Android 的 onResume 或 Flutter 的 didChangeDependencies
+   */
+  useEffect(() => {
+    if (!isOpen) return;
+    const today = getTodayKey();
+    let start: string;
+    if (view === 'today') {
+      start = today;
+    } else if (view === 'week') {
+      start = getDateBefore(6); // 包含今天共 7 天
+    } else {
+      start = getDateBefore(29); // 包含今天共 30 天
+    }
+    loadDailyStatsRange(start, today);
+  }, [isOpen, view, loadDailyStatsRange]);
+
+  /**
+   * 将查询结果按日期补齐，缺失的日期填充空数据
+   * 类似于 Android 中 LiveData 数据映射（Transformations.map）
+   * 确保折线图不会因为某天没有数据而出现断点
+   */
+  const paddedStats: DailyStats[] = useMemo(() => {
+    const today = getTodayKey();
+    let start: string;
+    if (view === 'today') {
+      start = today;
+    } else if (view === 'week') {
+      start = getDateBefore(6);
+    } else {
+      start = getDateBefore(29);
+    }
+    const allDates = getDateRange(start, today);
+    const statsMap = new Map<string, DailyStats>(dailyStatsRange.map((s) => [s.date, s]));
+    return allDates.map((date) => {
+      const s = statsMap.get(date);
+      return (
+        s || {
+          date,
+          totalFocusTime: 0,
+          pomodoroCount: 0,
+          shortBreakCount: 0,
+          longBreakCount: 0,
+          totalOvertime: 0,
+          tasksCompleted: 0,
+          tasksTotal: 0,
+          soundUsage: {},
+          songListenTime: 0,
+        }
+      );
+    });
+  }, [dailyStatsRange, view]);
+
+  /**
+   * 汇总统计（跨所有天数聚合）
+   * 类似于 RecyclerView 的 Adapter 中计算 header 数据
+   */
+  const summary = useMemo(() => {
+    let totalFocusTime = 0;
+    let pomodoroCount = 0;
+    let totalOvertime = 0;
+    paddedStats.forEach((s) => {
+      totalFocusTime += s.totalFocusTime;
+      pomodoroCount += s.pomodoroCount;
+      totalOvertime += s.totalOvertime;
+    });
+    return { totalFocusTime, pomodoroCount, totalOvertime };
+  }, [paddedStats]);
+
+  /** 判断当前视图下是否有数据 */
+  const hasData = summary.totalFocusTime > 0 || summary.pomodoroCount > 0;
+
+  /** 折线图数据：每日专注分钟数 */
+  const lineData = useMemo(() => {
+    return paddedStats.map((s) => ({
+      date: formatDateLabel(s.date),
+      minutes: Math.round(s.totalFocusTime / 60),
+    }));
+  }, [paddedStats]);
+
+  /** 饼图数据：三种模式的总次数 */
+  const pieData = useMemo(() => {
+    let pomodoro = 0;
+    let short = 0;
+    let long = 0;
+    paddedStats.forEach((s) => {
+      pomodoro += s.pomodoroCount;
+      short += s.shortBreakCount;
+      long += s.longBreakCount;
+    });
+    return [
+      { name: '专注', value: pomodoro, color: '#FF6B6B' },
+      { name: '短休息', value: short, color: '#4ECDC4' },
+      { name: '长休息', value: long, color: '#45B7D1' },
+    ].filter((d) => d.value > 0);
+  }, [paddedStats]);
+
+  /** 音效使用 TOP5 数据 */
+  const topSounds = useMemo(() => {
+    const usage: Record<string, number> = {};
+    paddedStats.forEach((s) => {
+      Object.entries(s.soundUsage).forEach(([id, seconds]) => {
+        usage[id] = (usage[id] || 0) + seconds;
+      });
+    });
+    return Object.entries(usage)
+      .sort((a, b) => b[1] - a[1])
+      .slice(0, 5)
+      .map(([id, seconds]) => ({ id, minutes: Math.round(seconds / 60) }));
+  }, [paddedStats]);
+
+  return (
+    <Drawer isOpen={isOpen} onClose={onClose} position="right">
+      <div className={styles.container}>
+        <h2 className={styles.title}>数据统计</h2>
+
+        {/* 视图切换 Tab —— 类似于 Android 的 TabLayout 或 Flutter 的 TabBar */}
+        <div className={styles.tabs}>
+          <button
+            className={`${styles.tab} ${view === 'today' ? styles.activeTab : ''}`}
+            onClick={() => setView('today')}
+          >
+            今日
+          </button>
+          <button
+            className={`${styles.tab} ${view === 'week' ? styles.activeTab : ''}`}
+            onClick={() => setView('week')}
+          >
+            本周
+          </button>
+          <button
+            className={`${styles.tab} ${view === 'month' ? styles.activeTab : ''}`}
+            onClick={() => setView('month')}
+          >
+            本月
+          </button>
+        </div>
+
+        {!hasData ? (
+          <div className={styles.emptyState}>
+            <p>暂无数据，完成几个番茄钟后再来看看吧！</p>
+          </div>
+        ) : (
+          <>
+            {/* 汇总卡片行 —— 类似于 Android 的 RecyclerView 横向排列 CardView */}
+            <div className={styles.summaryRow}>
+              <div className={styles.summaryCard}>
+                <div className={styles.cardLabel}>总专注时长</div>
+                <div className={styles.cardValue}>
+                  {formatDuration(summary.totalFocusTime)}
+                </div>
+              </div>
+              <div className={styles.summaryCard}>
+                <div className={styles.cardLabel}>完成番茄数</div>
+                <div className={styles.cardValue}>{summary.pomodoroCount}</div>
+              </div>
+              <div className={styles.summaryCard}>
+                <div className={styles.cardLabel}>超时时间</div>
+                <div className={styles.cardValue}>
+                  {formatDuration(summary.totalOvertime)}
+                </div>
+              </div>
+            </div>
+
+            {/* 专注趋势折线图 —— 类似于 Android MPAndroidChart 或 Flutter fl_chart */}
+            <div className={styles.section}>
+              <h3 className={styles.sectionTitle}>专注趋势</h3>
+              <div className={styles.chartWrapper}>
+                <ResponsiveContainer width="100%" height={240}>
+                  <LineChart data={lineData}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.1)" />
+                    <XAxis dataKey="date" stroke="#a0a0a0" fontSize={12} />
+                    <YAxis stroke="#a0a0a0" fontSize={12} />
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#1a1a2e',
+                        border: 'none',
+                        borderRadius: '8px',
+                      }}
+                      labelStyle={{ color: '#f0f0f0' }}
+                      itemStyle={{ color: '#f0f0f0' }}
+                    />
+                    <Line
+                      type="monotone"
+                      dataKey="minutes"
+                      stroke="#FF6B6B"
+                      strokeWidth={2}
+                      dot={{ r: 3, fill: '#FF6B6B' }}
+                      activeDot={{ r: 5 }}
+                    />
+                  </LineChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* 模式分布饼图 */}
+            <div className={styles.section}>
+              <h3 className={styles.sectionTitle}>模式分布</h3>
+              <div className={styles.chartWrapper}>
+                <ResponsiveContainer width="100%" height={240}>
+                  <PieChart>
+                    <Pie
+                      data={pieData}
+                      dataKey="value"
+                      nameKey="name"
+                      cx="50%"
+                      cy="50%"
+                      outerRadius={80}
+                      label={({ name, value }) => `${name}: ${value}`}
+                    >
+                      {pieData.map((entry, index) => (
+                        <Cell key={`cell-${index}`} fill={entry.color} />
+                      ))}
+                    </Pie>
+                    <Tooltip
+                      contentStyle={{
+                        backgroundColor: '#1a1a2e',
+                        border: 'none',
+                        borderRadius: '8px',
+                      }}
+                      labelStyle={{ color: '#f0f0f0' }}
+                      itemStyle={{ color: '#f0f0f0' }}
+                    />
+                    <Legend wrapperStyle={{ color: '#a0a0a0' }} />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            {/* 常用音效 TOP5 */}
+            <div className={styles.section}>
+              <h3 className={styles.sectionTitle}>常用音效 TOP5</h3>
+              {topSounds.length === 0 ? (
+                <div className={styles.emptyState}>
+                  <p>暂无音效使用记录</p>
+                </div>
+              ) : (
+                <div className={styles.soundList}>
+                  {topSounds.map((sound, index) => (
+                    <div key={sound.id} className={styles.soundItem}>
+                      <div className={styles.soundInfo}>
+                        <span className={styles.soundRank}>{index + 1}</span>
+                        <span className={styles.soundName}>{sound.id}</span>
+                      </div>
+                      <div className={styles.soundBarWrapper}>
+                        <div
+                          className={styles.soundBar}
+                          style={{
+                            width: `${
+                              topSounds[0].minutes > 0
+                                ? (sound.minutes / topSounds[0].minutes) * 100
+                                : 0
+                            }%`,
+                          }}
+                        />
+                        <span className={styles.soundMinutes}>
+                          {sound.minutes}分钟
+                        </span>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              )}
+            </div>
+          </>
+        )}
+      </div>
+    </Drawer>
+  );
+}

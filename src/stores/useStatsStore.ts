@@ -12,8 +12,12 @@ import { db } from '@/db';
 interface StatsState {
   todayStats: DailyStats | null;
   sessions: PomodoroSession[];
+  /** 多日聚合统计数据 —— 类似于 Android 中加载一段日期范围的 Room 查询结果 */
+  dailyStatsRange: DailyStats[];
   loadTodayStats: () => Promise<void>;
   loadSessions: (days: number) => Promise<void>;
+  /** 加载指定日期范围内的每日聚合统计 */
+  loadDailyStatsRange: (startDate: string, endDate: string) => Promise<void>;
   recordSession: (session: PomodoroSession) => Promise<void>;
 }
 
@@ -41,6 +45,8 @@ function createEmptyDailyStats(date: string): DailyStats {
 export const useStatsStore = create<StatsState>((set, get) => ({
   todayStats: null,
   sessions: [],
+  /** 初始为空列表，类似于 LiveData 的初始空值 */
+  dailyStatsRange: [],
 
   loadTodayStats: async () => {
     const today = getTodayKey();
@@ -64,6 +70,21 @@ export const useStatsStore = create<StatsState>((set, get) => ({
       .above(cutoff)
       .toArray();
     set({ sessions });
+  },
+
+  /**
+   * 加载指定日期范围内的每日聚合统计
+   * 类似于 Android Room 中 @Query("SELECT * FROM dailyStats WHERE date BETWEEN :start AND :end")
+   * 或 Flutter 中 Hive box.values.where((e) => e.date >= start && e.date <= end)
+   * @param startDate 开始日期（含），格式 YYYY-MM-DD
+   * @param endDate 结束日期（含），格式 YYYY-MM-DD
+   */
+  loadDailyStatsRange: async (startDate, endDate) => {
+    const stats = await db.dailyStats
+      .where('date')
+      .between(startDate, endDate, true, true)
+      .toArray();
+    set({ dailyStatsRange: stats });
   },
 
   /**
