@@ -114,18 +114,24 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
               <div
                 key={song.id}
                 className={`${styles.item} ${isSelected ? styles.selected : ''}`}
-                onClick={() => handleSongClick(song.filename)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => {
-                  if (e.key === 'Enter' || e.key === ' ') {
-                    e.preventDefault();
-                    handleSongClick(song.filename);
-                  }
-                }}
               >
-                {/* 歌曲信息行 — 标题 + 艺术家 + 选中指示器 */}
-                <div className={styles.itemMain}>
+                {/* 可点击的切换区域 — 包含歌曲信息
+                  将交互区域与滑块分离，避免 range input 嵌套在 role="button" 内
+                  防止键盘事件冒泡导致的 ARIA 违规
+                */}
+                <div
+                  className={styles.itemMain}
+                  onClick={() => handleSongClick(song.filename)}
+                  role="button"
+                  tabIndex={0}
+                  aria-pressed={isSelected}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault();
+                      handleSongClick(song.filename);
+                    }
+                  }}
+                >
                   {/* 播放状态指示器 — 类似于 Android 的 RadioButton */}
                   <div className={styles.indicator}>
                     {isSelected ? (
@@ -150,6 +156,7 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
                 </div>
 
                 {/* 音量控制区域 — 仅当选中时展开
+                  与切换区域为同级元素，避免 ARIA 违规
                   类似于 Android 的 ExpandableLayout 或 Flutter 的 AnimatedContainer
                 */}
                 {isSelected && (
@@ -163,7 +170,7 @@ export function SongLibrary({ isOpen, onClose }: SongLibraryProps) {
                       value={songVolume}
                       onChange={handleVolumeChange}
                       className={styles.slider}
-                      onClick={(e) => e.stopPropagation()}
+                      aria-label={`${song.title} 音量`}
                     />
                     <span className={styles.volumeValue}>
                       {Math.round(songVolume * 100)}%

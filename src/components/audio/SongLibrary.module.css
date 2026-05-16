@@ -49,10 +49,21 @@
   border: 2px solid transparent;
   border-radius: var(--border-radius);
   transition: all var(--transition-fast);
+}
+
+/* 歌曲信息主行 — 可点击的切换区域 */
+.itemMain {
+  display: flex;
+  align-items: center;
+  gap: 12px;
   cursor: pointer;
 }
 
 /* 悬浮效果 — 类似于 Android 的 stateListAnimator 或 Flutter 的 InkWell */
+.itemMain:hover {
+  opacity: 0.9;
+}
+
 .item:hover {
   background: rgba(255, 255, 255, 0.08);
   transform: translateY(-1px);
@@ -64,13 +75,6 @@
 .selected {
   border-color: var(--text-primary);
   background: rgba(233, 69, 96, 0.08);
-}
-
-/* 歌曲信息主行 — 图标 + 文本 + 标签 */
-.itemMain {
-  display: flex;
-  align-items: center;
-  gap: 12px;
 }
 
 /* 左侧播放指示器 — 类似于 Android 的 RadioButton */
