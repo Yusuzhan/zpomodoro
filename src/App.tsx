@@ -6,12 +6,10 @@
 
 import { useEffect, useCallback } from 'react';
 import { Header } from '@/components/layout/Header';
-import { Drawer } from '@/components/layout/Drawer';
 import { TimerRing } from '@/components/timer/TimerRing';
 import { TimerControls } from '@/components/timer/TimerControls';
 import { TimerTabs } from '@/components/timer/TimerTabs';
 import { useTimerStore } from '@/stores/useTimerStore';
-import { useSettingsStore } from '@/stores/useSettingsStore';
 import { useInterval } from '@/hooks/useInterval';
 import styles from './App.module.css';
 
@@ -22,14 +20,10 @@ export default function App() {
     isOvertime,
     timeLeft,
     overtimeSeconds,
-    mode,
     setTimeLeft,
-    setIsRunning,
     setIsOvertime,
     setOvertimeSeconds,
   } = useTimerStore();
-
-  const durations = useSettingsStore((s) => s.durations);
 
   /**
    * 每秒执行一次的 tick 逻辑
